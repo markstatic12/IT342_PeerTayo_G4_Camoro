@@ -10,7 +10,7 @@ data class PendingEvaluationsResponse(
 
 data class PendingEvaluation(
     @SerializedName("id") val id: Long,
-    @SerializedName("evaluationId") val evaluationId: Long,
+    @SerializedName(value = "evaluationId", alternate = ["evaluation_id"]) val evaluationId: Long,
     @SerializedName("title") val title: String,
     @SerializedName("description") val description: String?,
     @SerializedName("evaluateeName") val evaluateeName: String,
@@ -125,6 +125,46 @@ data class CreateEvaluationResponse(
     @SerializedName("evaluation") val evaluation: CreatedEvaluation?
 )
 
+data class EvaluationResultsResponse(
+    @SerializedName("evaluatees") val evaluatees: List<EvaluateeResult>?
+)
+
+data class EvaluateeResult(
+    @SerializedName("userId", alternate = ["evaluateeId", "id"]) val userId: Long,
+    @SerializedName("name", alternate = ["evaluateeName", "displayName"]) val name: String?,
+    @SerializedName("submittedResponses", alternate = ["responsesReceived"]) val submittedResponses: Int?,
+    @SerializedName("totalResponses", alternate = ["expectedResponses"]) val totalResponses: Int?,
+    @SerializedName("overallAverage", alternate = ["average"]) val overallAverage: Double?,
+    @SerializedName("submissions", alternate = ["responses", "evaluators"]) val submissions: List<EvaluateeSubmission>?
+)
+
+data class EvaluateeSubmission(
+    @SerializedName("overallAverage", alternate = ["average"]) val overallAverage: Double?,
+    @SerializedName("submittedAt", alternate = ["submitted"]) val submittedAt: String?
+)
+
+data class EvaluateeSubmissionsResponse(
+    @SerializedName("evaluators") val evaluators: List<EvaluatorSubmission>?,
+    @SerializedName("evaluateeName") val evaluateeName: String?,
+    @SerializedName("submittedCount") val submittedCount: Int?,
+    @SerializedName("totalCount") val totalCount: Int?
+)
+
+data class EvaluatorSubmission(
+    @SerializedName("evaluatorId") val evaluatorId: Long,
+    @SerializedName("evaluatorName") val evaluatorName: String,
+    @SerializedName("submitted") val submitted: Boolean,
+    @SerializedName("overallAverage") val overallAverage: Double?,
+    @SerializedName("criteriaRatings") val criteriaRatings: List<CriteriaRating>?,
+    @SerializedName("comment") val comment: String?
+)
+
+data class CriteriaRating(
+    @SerializedName("criteriaId") val criteriaId: Long?,
+    @SerializedName("criteriaName") val criteriaName: String?,
+    @SerializedName("score") val score: Double?
+)
+
 // ── User Search ──────────────────────────────────────────────────────
 
 data class UserSearchResponse(
@@ -140,8 +180,22 @@ data class PromoteResponse(
 // ── Notification ─────────────────────────────────────────────────────
 
 data class NotificationItem(
+    val id: Long = 0,
     val message: String,
-    val type: String,      // "EVALUATION_ASSIGNED", "DEADLINE_EXTENDED", "ZERO_SUBMISSION", "ACTIVITY"
-    val timeAgo: String,
-    val isRead: Boolean = false
-)
+    val type: String,
+    @SerializedName("createdAt") val createdAt: String? = null,
+    @SerializedName("isRead") val isRead: Boolean = false
+) {
+    val timeAgo: String get() {
+        if (createdAt == null) return "Just now"
+        return try {
+            val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.getDefault())
+            val date = fmt.parse(createdAt) ?: return "Just now"
+            val diff = System.currentTimeMillis() - date.time
+            val hours = diff / (1000 * 60 * 60)
+            if (hours > 24) "${hours / 24}d ago"
+            else if (hours > 0) "${hours}h ago"
+            else "Just now"
+        } catch(e: Exception) { createdAt }
+    }
+}
