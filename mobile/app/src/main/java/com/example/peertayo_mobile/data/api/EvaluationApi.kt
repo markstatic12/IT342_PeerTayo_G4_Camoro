@@ -36,14 +36,31 @@ interface EvaluationApi {
     ): Response<ApiResponse<MyResultsResponse>>
 
     // ── Created Evaluations (Facilitator) ────────────────────────────
+    @GET("evaluations/{id}/results")
+    suspend fun getEvaluationResults(
+        @Path("id") id: Long
+    ): Response<ApiResponse<EvaluationResultsResponse>>
+
+    @GET("evaluations/{evaluationId}/results/{evaluateeId}/submissions")
+    suspend fun getEvaluateeSubmissions(
+        @Path("evaluationId") evaluationId: Long,
+        @Path("evaluateeId") evaluateeId: Long
+    ): Response<ApiResponse<EvaluateeSubmissionsResponse>>
+
     @GET("evaluations/created")
     suspend fun listCreatedEvaluations(
         @Query("archived") archived: Boolean = false
     ): Response<ApiResponse<CreatedEvaluationsResponse>>
 
-    // ── Create Evaluation (Facilitator) ──────────────────────────────
+    // ── Create / Update Evaluation (Facilitator) ──────────────────────
     @POST("evaluations")
     suspend fun createEvaluation(
+        @Body request: CreateEvaluationRequest
+    ): Response<ApiResponse<CreateEvaluationResponse>>
+
+    @PUT("evaluations/{id}")
+    suspend fun updateEvaluation(
+        @Path("id") id: Long,
         @Body request: CreateEvaluationRequest
     ): Response<ApiResponse<CreateEvaluationResponse>>
 
@@ -59,10 +76,10 @@ interface EvaluationApi {
 
     // ── Notifications (GAP-10) ───────────────────────────────────────
     @GET("notifications")
-    suspend fun listNotifications(): Response<ApiResponse<List<NotificationItem>>>
+    suspend fun listNotifications(): Response<ApiResponse<Map<String, List<NotificationItem>>>>
 
-    @POST("notifications/mark-read")
-    suspend fun markNotificationsRead(): Response<ApiResponse<Any>>
+    @PUT("notifications/{id}/read")
+    suspend fun markNotificationAsRead(@Path("id") id: Long): Response<ApiResponse<Any>>
 
     // ── Settings & Profile (GAP Parity) ──────────────────────────────
     @GET("settings/profile")

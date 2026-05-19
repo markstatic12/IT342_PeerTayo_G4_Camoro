@@ -334,21 +334,39 @@
             app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- ── Sign In Link ───────────────────────────────────── -->
-        <TextView
+        <LinearLayout
             android:id="@+id/tvLoginLink"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Already have an account? Sign in"
-            android:textColor="@color/text_dim"
-            android:textSize="12sp"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:orientation="horizontal"
             android:layout_marginTop="20dp"
+            android:layout_marginBottom="16dp"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
+            android:clickable="true"
+            android:focusable="true"
             app:layout_constraintTop_toBottomOf="@id/btnGoogleSignUp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Already have an account? "
+                android:textColor="@color/text_dim"
+                android:textSize="13sp"
+                android:fontFamily="@font/plus_jakarta_sans" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sign in"
+                android:textColor="@color/blue_primary"
+                android:textStyle="bold"
+                android:textSize="13sp"
+                android:fontFamily="@font/plus_jakarta_sans" />
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

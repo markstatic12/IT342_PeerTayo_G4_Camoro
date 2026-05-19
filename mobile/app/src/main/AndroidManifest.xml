@@ -64,7 +64,12 @@
             android:name=".evaluation.EvaluationResultsActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.PeerTayo" />
+            android:theme="@style/Theme.Peertayomobile.NoActionBar" />
+        <activity
+            android:name=".evaluation.EvaluateeDetailActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Peertayomobile.NoActionBar" />
     </application>
 
 </manifest>

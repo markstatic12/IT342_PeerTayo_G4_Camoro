@@ -90,13 +90,18 @@ class ResultDetailFragment : Fragment() {
             val roundedScore = score.toInt().coerceIn(0, 5)
             val row = inflater.inflate(R.layout.item_criteria_dot, binding.criteriaContainer, false)
 
+            val scoreColorHex = getScoreColor(roundedScore)
+            val scoreColor = android.graphics.Color.parseColor(scoreColorHex)
+            
             row.findViewById<TextView>(R.id.tvCriterionName).text = name
-            row.findViewById<TextView>(R.id.tvCriterionScore).text = String.format("%.1f", score)
+            val tvScore = row.findViewById<TextView>(R.id.tvCriterionScore)
+            tvScore.text = String.format("%.1f", score)
+            tvScore.setTextColor(scoreColor)
             row.findViewById<TextView>(R.id.tvScoreLabel).text = SCORE_LABELS[roundedScore] ?: ""
 
             // Build 5 dot views programmatically
             val dotsContainer = row.findViewById<LinearLayout>(R.id.dotsContainer)
-            buildDots(dotsContainer, roundedScore)
+            buildDots(dotsContainer, roundedScore, scoreColorHex)
 
             binding.criteriaContainer.addView(row)
         }
@@ -125,21 +130,36 @@ class ResultDetailFragment : Fragment() {
         }
     }
 
+    private fun getScoreColor(score: Int): String {
+        return when (score) {
+            1 -> "#EF4444" // red
+            2 -> "#F97316" // orange
+            3 -> "#EAB308" // yellow
+            4 -> "#3B82F6" // blue
+            5 -> "#22C55E" // green
+            else -> "#94A3B8" // muted
+        }
+    }
+
     /**
      * Renders 5 dots into [container].
-     * Positions 1..filledCount get bg_dot_filled; filledCount+1..5 get bg_dot_empty.
-     * Each dot is 12dp × 12dp with 4dp right margin.
+     * Colors filled dots based on the score logic.
      */
-    private fun buildDots(container: LinearLayout, filledCount: Int) {
+    private fun buildDots(container: LinearLayout, filledCount: Int, colorHex: String) {
         val dp = resources.displayMetrics.density
         val dotSize = (12 * dp).toInt()
         val dotMargin = (4 * dp).toInt()
 
         for (i in 1..5) {
             val dot = View(requireContext())
-            dot.setBackgroundResource(
-                if (i <= filledCount) R.drawable.bg_dot_filled else R.drawable.bg_dot_empty
-            )
+            if (i <= filledCount) {
+                val bg = android.graphics.drawable.GradientDrawable()
+                bg.shape = android.graphics.drawable.GradientDrawable.OVAL
+                bg.setColor(android.graphics.Color.parseColor(colorHex))
+                dot.background = bg
+            } else {
+                dot.setBackgroundResource(R.drawable.bg_dot_empty)
+            }
             val params = LinearLayout.LayoutParams(dotSize, dotSize).also {
                 it.marginEnd = dotMargin
             }

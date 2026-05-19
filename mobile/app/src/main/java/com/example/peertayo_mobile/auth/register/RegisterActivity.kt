@@ -133,6 +133,7 @@ class RegisterActivity : AppCompatActivity() {
                     if (user != null && token != null) {
                         sessionManager.saveSession(
                             token = token,
+                            refreshToken = state.response.refreshToken ?: "",
                             userId = user.id,
                             firstName = user.firstName,
                             lastName = user.lastName,

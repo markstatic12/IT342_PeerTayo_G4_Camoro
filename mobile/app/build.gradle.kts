@@ -59,6 +59,9 @@ dependencies {
     // Google Auth
     implementation("com.google.android.gms:play-services-auth:21.2.0")
 
+    // UI
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

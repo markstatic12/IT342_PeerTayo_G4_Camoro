@@ -131,25 +131,27 @@ class PendingViewModel(
 
     /** Mirrors web's groupByForm() — groups flat API list by evaluation form id. */
     private fun groupByForm(flat: List<PendingEvaluation>): List<PendingForm> {
-        val map = LinkedHashMap<Long, PendingForm>()
+        val map = LinkedHashMap<String, PendingForm>()
         for (item in flat) {
-            val formId = item.evaluationId
+            // Fallback to grouping by title if the backend sends evaluationId as 0 due to JSON mapping differences
+            val formKey = if (item.evaluationId != 0L) item.evaluationId.toString() else item.title
+            
             val evaluatee = PendingEvaluatee(
                 assignmentId = item.id,
                 name = item.evaluateeName,
                 evaluateeId = item.evaluateeId
             )
-            val existing = map[formId]
+            val existing = map[formKey]
             if (existing == null) {
-                map[formId] = PendingForm(
-                    id = formId,
+                map[formKey] = PendingForm(
+                    id = item.evaluationId,
                     title = item.title,
                     deadline = item.deadline,
                     creatorName = item.creatorName,
                     evaluatees = listOf(evaluatee)
                 )
             } else {
-                map[formId] = existing.copy(evaluatees = existing.evaluatees + evaluatee)
+                map[formKey] = existing.copy(evaluatees = existing.evaluatees + evaluatee)
             }
         }
         return map.values.toList()

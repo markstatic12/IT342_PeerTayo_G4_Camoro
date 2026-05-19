@@ -64,7 +64,14 @@ class HomeFragment : Fragment() {
         setupGreeting()
         setupPromoBanner()
         setupShortcutClicks()
+        setupSwipeRefresh()
         observeViewModel()
+    }
+
+    private fun setupSwipeRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadDashboardData()
+        }
     }
 
     private fun setupViewModel() {
@@ -87,6 +94,8 @@ class HomeFragment : Fragment() {
             binding.tvSubmittedCount.text = if (data.isLoading) "…" else data.submittedCount.toString()
             // 4th card: "Needs Attention" — urgent pending (overdue deadlines)
             binding.tvAttentionCount.text = if (data.isLoading) "…" else data.attentionCount.toString()
+
+            binding.swipeRefresh.isRefreshing = data.isLoading
 
             // ── Dynamic Recent Activity Feed (matches web's activityItems list) ──
             if (!data.isLoading) {

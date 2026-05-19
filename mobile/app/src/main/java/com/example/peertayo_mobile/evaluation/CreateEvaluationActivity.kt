@@ -32,6 +32,15 @@ class CreateEvaluationActivity : AppCompatActivity() {
         setupViewPager()
         setupNavigation()
         observeViewModel()
+        
+        // Pre-fill if editing
+        val editId = intent.getLongExtra("EVALUATION_ID", -1)
+        if (editId != -1L) {
+            viewModel.evaluationId = editId
+            viewModel.title.value = intent.getStringExtra("EDIT_TITLE") ?: ""
+            viewModel.description.value = intent.getStringExtra("EDIT_DESCRIPTION") ?: ""
+            viewModel.deadline.value = intent.getStringExtra("EDIT_DEADLINE") ?: ""
+        }
     }
 
     private fun setupViewPager() {
@@ -69,7 +78,11 @@ class CreateEvaluationActivity : AppCompatActivity() {
         }
 
         binding.btnPrevious.visibility = if (position == 0) View.INVISIBLE else View.VISIBLE
-        binding.btnNext.text = if (position == 3) "Publish Evaluation" else "Next Step"
+        binding.btnNext.text = if (position == 3) {
+            if (viewModel.evaluationId != null) "Update Evaluation" else "Publish Evaluation"
+        } else {
+            "Next Step"
+        }
     }
 
     private fun setupNavigation() {
@@ -81,13 +94,6 @@ class CreateEvaluationActivity : AppCompatActivity() {
 
         binding.btnNext.setOnClickListener {
             val current = binding.viewPager.currentItem
-            val overlap = viewModel.getOverlapCount()
-            
-            if (current == 2 && overlap > 0) {
-                Toast.makeText(this, "❌ Error: Users cannot be in both lists (self-evaluation is not allowed). Please remove overlapping users.", Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
-
             if (viewModel.isValidStep(current)) {
                 if (current < 3) {
                     binding.viewPager.currentItem += 1
@@ -122,15 +128,23 @@ class CreateEvaluationActivity : AppCompatActivity() {
                 evaluatorIds = evaluators,
                 evaluateeIds = evaluatees
             )
-            repository.createEvaluation(request).onSuccess { res ->
-                Toast.makeText(this@CreateEvaluationActivity, "✅ Evaluation Created Successfully!", Toast.LENGTH_SHORT).show()
-                if (res.evaluation?.roleUpgraded == true) {
+            
+            val result = if (viewModel.evaluationId != null) {
+                repository.updateEvaluation(viewModel.evaluationId!!, request)
+            } else {
+                repository.createEvaluation(request)
+            }
+            
+            result.onSuccess { res ->
+                val msg = if (viewModel.evaluationId != null) "✅ Evaluation Updated Successfully!" else "✅ Evaluation Created Successfully!"
+                Toast.makeText(this@CreateEvaluationActivity, msg, Toast.LENGTH_SHORT).show()
+                if (res?.roleUpgraded == true) {
                     Toast.makeText(this@CreateEvaluationActivity, "🎉 Account upgraded! You are now a FACILITATOR.", Toast.LENGTH_LONG).show()
                 }
                 finish()
             }.onFailure { e ->
                 binding.btnNext.isEnabled = true
-                binding.btnNext.text = "Publish Evaluation"
+                binding.btnNext.text = if (viewModel.evaluationId != null) "Update Evaluation" else "Publish Evaluation"
                 Toast.makeText(this@CreateEvaluationActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }

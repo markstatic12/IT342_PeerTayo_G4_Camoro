@@ -8,6 +8,7 @@ import com.example.peertayo_mobile.data.model.UserResponse
 class CreateEvaluationViewModel : ViewModel() {
 
     // Step 1: Details
+    var evaluationId: Long? = null
     val title = MutableLiveData<String>("")
     val description = MutableLiveData<String>("")
     val deadline = MutableLiveData<String>("")

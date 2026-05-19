@@ -35,6 +35,7 @@ class PendingFragment : Fragment() {
         setupViewModel()
         setupRecyclerView()
         setupFilters()
+        setupSwipeRefresh()
         observeViewModel()
     }
 
@@ -64,6 +65,12 @@ class PendingFragment : Fragment() {
         binding.rvPending.adapter = adapter
     }
 
+    private fun setupSwipeRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadPending()
+        }
+    }
+
     private fun setupFilters() {
         // Matches web: All / Urgent / Missed
         val pills = listOf(
@@ -78,7 +85,7 @@ class PendingFragment : Fragment() {
                     v.setTextColor(resources.getColor(R.color.text_secondary, null))
                     v.setBackgroundResource(R.drawable.bg_filter_pill)
                 }
-                pillView.setTextColor(resources.getColor(R.color.text_on_cyan, null))
+                pillView.setTextColor(resources.getColor(R.color.blue_primary, null))
                 pillView.setBackgroundResource(R.drawable.bg_filter_pill_active)
                 viewModel.filter(type)
             }
@@ -89,10 +96,16 @@ class PendingFragment : Fragment() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is PendingState.Loading -> {
-                    binding.rvPending.visibility = View.GONE
+                    // Only hide if it's the initial load, not a swipe refresh
+                    if (!binding.swipeRefresh.isRefreshing) {
+                        binding.rvPending.visibility = View.GONE
+                        binding.progressBar.visibility = View.VISIBLE
+                    }
                     binding.emptyState.visibility = View.GONE
                 }
                 is PendingState.Success -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     if (state.forms.isEmpty()) {
                         binding.rvPending.visibility = View.GONE
                         binding.emptyState.visibility = View.VISIBLE
@@ -100,7 +113,6 @@ class PendingFragment : Fragment() {
                         binding.rvPending.visibility = View.VISIBLE
                         binding.emptyState.visibility = View.GONE
                         adapter.submitList(state.forms)
-                        binding.rvPending.scrollToPosition(0)
                     }
                     // Update stats — now matches web: Pending Count / Urgent / Submitted This Month
                     binding.tvPendingCount.text = state.totalPending.toString()
@@ -108,6 +120,8 @@ class PendingFragment : Fragment() {
                     binding.tvDoneCount.text    = state.submittedThisMonth.toString()
                 }
                 is PendingState.Error -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     binding.rvPending.visibility = View.GONE
                     binding.emptyState.visibility = View.VISIBLE
                 }

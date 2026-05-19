@@ -40,6 +40,7 @@ class ResultsFragment : Fragment() {
         setupViewModel()
         setupRecyclerView()
         setupFilterTabs()
+        setupSwipeRefresh()
         observeViewModel()
     }
 
@@ -76,6 +77,12 @@ class ResultsFragment : Fragment() {
         binding.rvResults.adapter = adapter
     }
 
+    private fun setupSwipeRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadResults()
+        }
+    }
+
     /** Wires filter tabs to ResultsViewModel.filter() — matches web All/Highest/Most Recent */
     private fun setupFilterTabs() {
         val pills = listOf(
@@ -90,7 +97,7 @@ class ResultsFragment : Fragment() {
                     v.setTextColor(resources.getColor(R.color.text_secondary, null))
                     v.setBackgroundResource(R.drawable.bg_filter_pill)
                 }
-                pill.setTextColor(resources.getColor(R.color.text_on_cyan, null))
+                pill.setTextColor(resources.getColor(R.color.blue_primary, null))
                 pill.setBackgroundResource(R.drawable.bg_filter_pill_active)
                 viewModel.filter(type)
             }
@@ -101,10 +108,15 @@ class ResultsFragment : Fragment() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is ResultsState.Loading -> {
-                    binding.rvResults.visibility = View.GONE
+                    if (!binding.swipeRefresh.isRefreshing) {
+                        binding.rvResults.visibility = View.GONE
+                        binding.progressBar.visibility = View.VISIBLE
+                    }
                     binding.emptyState.visibility = View.GONE
                 }
                 is ResultsState.Success -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     val evals = state.evaluations
                     if (evals.isEmpty()) {
                         binding.rvResults.visibility = View.GONE
@@ -113,7 +125,6 @@ class ResultsFragment : Fragment() {
                         binding.rvResults.visibility = View.VISIBLE
                         binding.emptyState.visibility = View.GONE
                         adapter.submitList(evals)
-                        binding.rvResults.scrollToPosition(0)
                     }
 
                     // Stats — aligned with web MyResultsPage 4-stat summary strip
@@ -128,6 +139,8 @@ class ResultsFragment : Fragment() {
                     binding.tvHighestCriterion.text = state.highestCriterion
                 }
                 is ResultsState.Error -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     binding.rvResults.visibility = View.GONE
                     binding.emptyState.visibility = View.VISIBLE
                 }
