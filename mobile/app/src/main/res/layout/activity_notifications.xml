@@ -49,6 +49,30 @@
             android:focusable="true" />
     </LinearLayout>
 
+    <!-- Tabs -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_primary"
+        app:tabTextColor="@color/text_muted"
+        app:tabSelectedTextColor="@color/cyan_primary"
+        app:tabIndicatorColor="@color/cyan_primary"
+        app:tabIndicatorHeight="2dp"
+        app:tabGravity="fill"
+        app:tabMode="fixed">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Unread" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Read" />
+    </com.google.android.material.tabs.TabLayout>
+
     <!-- Notification list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvNotifications"
@@ -75,6 +99,7 @@
             android:textSize="40sp" />
 
         <TextView
+            android:id="@+id/tvEmptyText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="No notifications yet."

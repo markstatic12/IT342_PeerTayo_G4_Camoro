@@ -1,10 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/swipeRefresh"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg_primary"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg_primary"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -142,6 +147,13 @@
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
 
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_nav_pending"
+                    app:tint="@color/cyan_primary"
+                    android:layout_marginBottom="6dp" />
+
                 <TextView
                     android:id="@+id/tvPendingCount"
                     android:layout_width="wrap_content"
@@ -177,6 +189,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_results"
+                    app:tint="@color/orange_accent"
+                    android:layout_marginBottom="6dp" />
 
                 <TextView
                     android:id="@+id/tvAverageScore"
@@ -214,6 +233,13 @@
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
 
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_nav_done"
+                    app:tint="@color/green_success"
+                    android:layout_marginBottom="6dp" />
+
                 <TextView
                     android:id="@+id/tvSubmittedCount"
                     android:layout_width="wrap_content"
@@ -249,6 +275,13 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_nav_notif"
+                    app:tint="@color/orange_warning"
+                    android:layout_marginBottom="6dp" />
 
                 <TextView
                     android:id="@+id/tvAttentionCount"
@@ -335,4 +368,5 @@
         </LinearLayout>
 
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

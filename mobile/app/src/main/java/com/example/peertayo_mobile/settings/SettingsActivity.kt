@@ -126,7 +126,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.btnLogout.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle("Sign Out")
                 .setMessage("Are you sure you want to sign out of PeerTayo?")
                 .setPositiveButton("Sign Out") { _, _ ->

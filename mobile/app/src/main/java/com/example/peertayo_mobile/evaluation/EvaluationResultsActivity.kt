@@ -3,6 +3,7 @@ package com.example.peertayo_mobile.evaluation
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
+import android.content.Intent
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -22,6 +23,7 @@ class EvaluationResultsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityEvaluationResultsBinding
     private val repository = EvaluationRepository(RetrofitClient.evaluationApi)
     private var evaluationId: Long = -1
+    private lateinit var adapter: EvaluateeResultsAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,10 +43,20 @@ class EvaluationResultsActivity : AppCompatActivity() {
     private fun setupUI() {
         binding.btnBack.setOnClickListener { finish() }
         
+        adapter = EvaluateeResultsAdapter { evaluatee ->
+            val intent = Intent(this, EvaluateeDetailActivity::class.java).apply {
+                putExtra("EVALUATION_ID", evaluationId)
+                putExtra("EVALUATEE_ID", evaluatee.userId)
+            }
+            startActivity(intent)
+        }
+        binding.rvEvaluatees.layoutManager = LinearLayoutManager(this)
+        binding.rvEvaluatees.adapter = adapter
+        
         binding.btnExtend.setOnClickListener { showDateTimePicker() }
         
         binding.btnClosePermanently.setOnClickListener {
-            AlertDialog.Builder(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle("Close Permanently?")
                 .setMessage("This evaluation will stay closed with zero responses. This cannot be undone.")
                 .setPositiveButton("Yes, Close") { _, _ -> closePermanently() }
@@ -56,15 +68,29 @@ class EvaluationResultsActivity : AppCompatActivity() {
     private fun loadData() {
         binding.progressBar.visibility = View.VISIBLE
         lifecycleScope.launch {
+            // Fetch evaluation metadata
             repository.listCreatedEvaluations().onSuccess { list ->
                 val eval = list.find { it.id == evaluationId }
                 if (eval != null) {
                     updateHeader(eval)
                     checkZeroSubmissionRule(eval)
                 }
-            }.onFailure {
-                Toast.makeText(this@EvaluationResultsActivity, "Failed to load evaluation", Toast.LENGTH_SHORT).show()
             }
+            
+            // Fetch evaluatees results list
+            repository.getEvaluationResults(evaluationId).onSuccess { res ->
+                val evaluatees = res?.evaluatees ?: emptyList()
+                adapter.submitList(evaluatees)
+                if (evaluatees.isEmpty()) {
+                    binding.rvEvaluatees.visibility = View.GONE
+                    // show empty state if needed
+                } else {
+                    binding.rvEvaluatees.visibility = View.VISIBLE
+                }
+            }.onFailure {
+                Toast.makeText(this@EvaluationResultsActivity, "Failed to load results", Toast.LENGTH_SHORT).show()
+            }
+            
             binding.progressBar.visibility = View.GONE
         }
     }

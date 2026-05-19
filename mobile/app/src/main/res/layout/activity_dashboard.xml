@@ -2,6 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/dashboardRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -58,15 +59,25 @@
                 app:tint="@color/text_secondary"
                 android:contentDescription="@string/notif_desc" />
 
-            <View
-                android:id="@+id/notifDot"
-                android:layout_width="7dp"
-                android:layout_height="7dp"
+            <TextView
+                android:id="@+id/notifBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
-                android:layout_marginTop="6dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_dot_cyan"
-                android:visibility="gone" />
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="2dp"
+                android:minWidth="14dp"
+                android:minHeight="14dp"
+                android:paddingHorizontal="4dp"
+                android:background="@drawable/bg_badge_red"
+                android:textColor="@color/white"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:gravity="center"
+                android:visibility="gone"
+                tools:text="16"
+                tools:visibility="visible" />
         </FrameLayout>
 
         <!-- Settings -->
@@ -111,6 +122,7 @@
         app:itemTextColor="@color/bottom_nav_item_colors"
         app:labelVisibilityMode="labeled"
         app:itemRippleColor="@color/blue_glow"
+        app:itemActiveIndicatorStyle="@style/Theme.Peertayomobile.TransparentActiveIndicator"
         app:menu="@menu/bottom_nav_menu"
         app:elevation="12dp"
         app:itemIconSize="22dp"

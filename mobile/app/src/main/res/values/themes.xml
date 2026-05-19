@@ -4,7 +4,7 @@
     <!-- ═══════════════════════════════════════════════════════════════════
          BASE APP THEME — Dark, matches web #080b14 background
          ═══════════════════════════════════════════════════════════════════ -->
-    <style name="Base.Theme.Peertayomobile" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.Peertayomobile" parent="Theme.Material3.Dark.NoActionBar">
         <!-- Window & system bars -->
         <item name="android:windowBackground">@color/bg_primary</item>
         <item name="android:statusBarColor">@color/bg_primary</item>
@@ -20,19 +20,52 @@
         <item name="colorPrimary">@color/blue_primary</item>
         <item name="colorOnPrimary">@color/text_primary</item>
         <item name="colorPrimaryContainer">@color/blue_dim</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
         <item name="colorSecondary">@color/blue_light</item>
+        <item name="colorOnSecondary">@color/text_primary</item>
         <item name="colorTertiary">@color/green_success</item>
+        <item name="colorOnTertiary">@color/bg_primary</item>
+        
+        <!-- Surface and Background mappings -->
+        <item name="android:colorBackground">@color/bg_primary</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        
         <item name="colorSurface">@color/bg_surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/bg_secondary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/blue_light</item>
+        
         <item name="colorError">@color/red_error</item>
+        <item name="colorOnError">@color/text_primary</item>
+        
+        <!-- Legacy mappings -->
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
 
         <!-- Typography -->
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
 
         <!-- TextInputLayout global styling -->
         <item name="textInputStyle">@style/FormInputLayout</item>
+    </style>
+
+    <style name="Theme.Peertayomobile.TransparentActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@android:color/transparent</item>
+    </style>
+
+    <!-- Popup Menu Theme to ensure dark blue background and white text -->
+    <style name="Theme.Peertayomobile.PopupMenu" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:textColor">@color/popup_menu_text_color</item>
+        <item name="colorSurface">@color/bg_surface_2</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="popupMenuStyle">@style/Widget.Peertayomobile.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.Peertayomobile.PopupMenu</item>
+    </style>
+
+    <style name="Widget.Peertayomobile.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@color/bg_surface_2</item>
     </style>
 
     <style name="Theme.Peertayomobile" parent="Base.Theme.Peertayomobile" />
@@ -43,7 +76,7 @@
     </style>
 
     <!-- Strictly Dark theme for Evaluation Creation to avoid white pickers -->
-    <style name="Theme.Peertayomobile.CreateEvaluation" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Peertayomobile.CreateEvaluation" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@color/bg_primary</item>
         <item name="colorSurface">@color/bg_surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
