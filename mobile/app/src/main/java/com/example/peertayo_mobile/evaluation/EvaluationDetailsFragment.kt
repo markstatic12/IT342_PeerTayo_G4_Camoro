@@ -30,6 +30,18 @@ class EvaluationDetailsFragment : Fragment() {
 
         setupInputSync()
         setupDatePicker()
+        
+        // Initial prefill if editing
+        if (!viewModel.title.value.isNullOrEmpty()) {
+            binding.etTitle.setText(viewModel.title.value)
+        }
+        if (!viewModel.description.value.isNullOrEmpty()) {
+            binding.etDescription.setText(viewModel.description.value)
+        }
+        if (!viewModel.deadline.value.isNullOrEmpty()) {
+            // Simplify formatting for display
+            binding.tvDeadline.text = viewModel.deadline.value?.replace("T", " ") ?: ""
+        }
     }
 
     private fun setupInputSync() {

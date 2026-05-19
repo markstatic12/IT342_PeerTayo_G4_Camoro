@@ -57,12 +57,39 @@ class EvaluationRepository(private val api: EvaluationApi) {
         }
     }
 
+    suspend fun getEvaluationResults(id: Long): Result<EvaluationResultsResponse?> = runCatching {
+        val response = api.getEvaluationResults(id)
+        if (response.isSuccessful) {
+            response.body()?.data
+        } else {
+            throw Exception("Failed to load evaluation results")
+        }
+    }
+
+    suspend fun getEvaluateeSubmissions(evaluationId: Long, evaluateeId: Long): Result<EvaluateeSubmissionsResponse?> = runCatching {
+        val response = api.getEvaluateeSubmissions(evaluationId, evaluateeId)
+        if (response.isSuccessful) {
+            response.body()?.data
+        } else {
+            throw Exception("Failed to load evaluatee submissions")
+        }
+    }
+
     suspend fun createEvaluation(request: CreateEvaluationRequest): Result<CreatedEvaluation?> = runCatching {
         val response = api.createEvaluation(request)
         if (response.isSuccessful) {
             response.body()?.data?.evaluation
         } else {
             throw Exception("Failed to create evaluation")
+        }
+    }
+
+    suspend fun updateEvaluation(id: Long, request: CreateEvaluationRequest): Result<CreatedEvaluation?> = runCatching {
+        val response = api.updateEvaluation(id, request)
+        if (response.isSuccessful) {
+            response.body()?.data?.evaluation
+        } else {
+            throw Exception("Failed to update evaluation")
         }
     }
 
@@ -87,16 +114,16 @@ class EvaluationRepository(private val api: EvaluationApi) {
     suspend fun listNotifications(): Result<List<NotificationItem>> = runCatching {
         val response = api.listNotifications()
         if (response.isSuccessful) {
-            response.body()?.data ?: emptyList()
+            response.body()?.data?.get("notifications") ?: emptyList()
         } else {
             throw Exception("Failed to load notifications")
         }
     }
 
-    suspend fun markNotificationsRead(): Result<Unit> = runCatching {
-        val response = api.markNotificationsRead()
+    suspend fun markNotificationAsRead(id: Long): Result<Unit> = runCatching {
+        val response = api.markNotificationAsRead(id)
         if (!response.isSuccessful) {
-            throw Exception("Failed to mark notifications as read")
+            throw Exception("Failed to mark notification as read")
         }
     }
 

@@ -14,6 +14,7 @@ import com.example.peertayo_mobile.data.api.RetrofitClient
 import com.example.peertayo_mobile.data.repository.EvaluationRepository
 import com.example.peertayo_mobile.databinding.FragmentFormsBinding
 import com.example.peertayo_mobile.evaluation.CreateEvaluationActivity
+import com.example.peertayo_mobile.evaluation.EvaluationResultsActivity
 import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import android.widget.Toast
@@ -48,6 +49,7 @@ class FormsFragment : Fragment() {
         setupRecyclerView()
         setupSearch()
         setupFilterTabs()
+        setupSwipeRefresh()
         observeViewModel()
 
         binding.btnCreate.setOnClickListener {
@@ -67,8 +69,18 @@ class FormsFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = FormsAdapter(
-            onEdit = { ev -> /* TODO: Nav to edit */ },
-            onArchive = { ev -> /* TODO: Archive */ },
+            onEdit = { ev -> 
+                val intent = Intent(requireContext(), CreateEvaluationActivity::class.java).apply {
+                    putExtra("EVALUATION_ID", ev.id)
+                    putExtra("EDIT_TITLE", ev.title)
+                    putExtra("EDIT_DESCRIPTION", ev.description ?: "")
+                    putExtra("EDIT_DEADLINE", ev.deadline ?: "")
+                }
+                startActivity(intent)
+            },
+            onArchive = { ev -> 
+                Toast.makeText(requireContext(), "Archive feature coming soon!", Toast.LENGTH_SHORT).show()
+            },
             onDelete = { ev -> showDeleteConfirmation(ev) },
             onViewResults = { ev -> 
                 val intent = Intent(requireContext(), EvaluationResultsActivity::class.java)
@@ -81,7 +93,7 @@ class FormsFragment : Fragment() {
     }
 
     private fun showDeleteConfirmation(evaluation: CreatedEvaluation) {
-        AlertDialog.Builder(requireContext())
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete this evaluation form?")
             .setMessage("This evaluation will be deleted. Submitted responses will be retained in evaluatees' results.")
             .setPositiveButton("Yes, Delete") { _, _ ->
@@ -120,10 +132,16 @@ class FormsFragment : Fragment() {
                     v.setTextColor(resources.getColor(R.color.text_secondary, null))
                     v.setBackgroundResource(R.drawable.bg_filter_pill)
                 }
-                pill.setTextColor(resources.getColor(R.color.text_on_cyan, null))
+                pill.setTextColor(resources.getColor(R.color.blue_primary, null))
                 pill.setBackgroundResource(R.drawable.bg_filter_pill_active)
                 viewModel.filter(type)
             }
+        }
+    }
+
+    private fun setupSwipeRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadForms()
         }
     }
 
@@ -131,10 +149,15 @@ class FormsFragment : Fragment() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is FormsState.Loading -> {
-                    binding.rvForms.visibility = View.GONE
+                    if (!binding.swipeRefresh.isRefreshing) {
+                        binding.rvForms.visibility = View.GONE
+                        binding.progressBar.visibility = View.VISIBLE
+                    }
                     binding.emptyState.visibility = View.GONE
                 }
                 is FormsState.Success -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     // Update 4-stat strip
                     binding.tvStatTotal.text     = state.stats.total.toString()
                     binding.tvStatActive.text    = state.stats.active.toString()
@@ -152,6 +175,8 @@ class FormsFragment : Fragment() {
                     }
                 }
                 is FormsState.Error -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     binding.rvForms.visibility = View.GONE
                     binding.emptyState.visibility = View.VISIBLE
                 }

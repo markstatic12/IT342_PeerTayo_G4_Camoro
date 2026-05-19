@@ -82,7 +82,8 @@ class FormsAdapter(
             // Context Menu (GAP-04)
             binding.root.setOnClickListener { onViewResults(item) }
             binding.btnMenu.setOnClickListener { view ->
-                val popup = android.widget.PopupMenu(view.context, view)
+                val wrapper = android.view.ContextThemeWrapper(view.context, R.style.Theme_Peertayomobile_PopupMenu)
+                val popup = androidx.appcompat.widget.PopupMenu(wrapper, view)
                 popup.menu.add("View Results")
                 popup.menu.add("Edit").apply { isEnabled = (statusRaw != "CLOSED") }
                 popup.menu.add("Archive")
