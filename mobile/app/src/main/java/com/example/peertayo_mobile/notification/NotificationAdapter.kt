@@ -9,17 +9,28 @@ import com.example.peertayo_mobile.R
 import com.example.peertayo_mobile.data.model.NotificationItem
 import com.example.peertayo_mobile.databinding.ItemNotificationBinding
 
-class NotificationAdapter : ListAdapter<NotificationItem, NotificationAdapter.ViewHolder>(DIFF) {
+class NotificationAdapter(
+    private val onItemClick: (NotificationItem) -> Unit
+) : ListAdapter<NotificationItem, NotificationAdapter.ViewHolder>(DIFF) {
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<NotificationItem>() {
-            override fun areItemsTheSame(a: NotificationItem, b: NotificationItem) = a.message == b.message && a.timeAgo == b.timeAgo
+            override fun areItemsTheSame(a: NotificationItem, b: NotificationItem) = a.id == b.id
             override fun areContentsTheSame(a: NotificationItem, b: NotificationItem) = a == b
         }
     }
 
     inner class ViewHolder(private val binding: ItemNotificationBinding) :
         RecyclerView.ViewHolder(binding.root) {
+
+        init {
+            binding.root.setOnClickListener {
+                val position = bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    onItemClick(getItem(position))
+                }
+            }
+        }
 
         fun bind(item: NotificationItem) {
             binding.tvMessage.text = item.message

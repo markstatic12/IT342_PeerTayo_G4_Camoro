@@ -10,6 +10,9 @@ import com.example.peertayo_mobile.data.api.RetrofitClient
 import com.example.peertayo_mobile.data.local.SessionManager
 import com.example.peertayo_mobile.databinding.ActivityDashboardBinding
 import com.example.peertayo_mobile.landing.LandingActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.peertayo_mobile.data.repository.EvaluationRepository
 
 class DashboardActivity : AppCompatActivity() {
 
@@ -40,9 +43,49 @@ class DashboardActivity : AppCompatActivity() {
         setupBottomNav()
         setupTopBar()
 
-        // Load Home tab by default
+        // Load Home tab by default or handle intent
         if (savedInstanceState == null) {
             loadFragment(homeFragment)
+            handleIntent(intent)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        val navigateTo = intent?.getStringExtra("navigateTo")
+        when (navigateTo) {
+            "pending" -> navigateToTab(R.id.nav_pending)
+            "home" -> navigateToTab(R.id.nav_home)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadNotifications()
+    }
+
+    private fun loadNotifications() {
+        val repository = EvaluationRepository(RetrofitClient.evaluationApi)
+        lifecycleScope.launch {
+            try {
+                val result = repository.listNotifications()
+                result.onSuccess { notifications ->
+                    val unreadCount = notifications.count { !it.isRead }
+                    if (unreadCount > 0) {
+                        binding.notifBadge.visibility = View.VISIBLE
+                        binding.notifBadge.text = if (unreadCount > 99) "99+" else unreadCount.toString()
+                    } else {
+                        binding.notifBadge.visibility = View.GONE
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore failure quietly
+            }
         }
     }
 

@@ -2,6 +2,7 @@ package com.example.peertayo_mobile.data.api
 
 import android.content.Context
 import com.example.peertayo_mobile.data.local.SessionManager
+import com.example.peertayo_mobile.data.repository.AuthRepository
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -9,8 +10,8 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    // Corrected BASE_URL for Spring Boot with /api/v1/ prefix
-    private const val BASE_URL = "http://10.0.2.2:8080/api/v1/"
+    // 10.0.2.2 is for Android Emulator. Use your PC's IP (192.168.1.50) for a physical phone.
+    private const val BASE_URL = "http://192.168.1.50:8080/api/v1/"
 
     private val logging = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

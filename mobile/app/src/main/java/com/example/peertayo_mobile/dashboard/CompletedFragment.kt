@@ -44,6 +44,7 @@ class CompletedFragment : Fragment() {
         setupRecyclerView()
         setupSearch()
         setupFilterTabs()
+        setupSwipeRefresh()
         observeViewModel()
     }
 
@@ -61,6 +62,12 @@ class CompletedFragment : Fragment() {
         adapter = CompletedAdapter()
         binding.rvCompleted.layoutManager = LinearLayoutManager(requireContext())
         binding.rvCompleted.adapter = adapter
+    }
+
+    private fun setupSwipeRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadCompleted()
+        }
     }
 
     /** Live search against evaluatee name + form title */
@@ -86,7 +93,7 @@ class CompletedFragment : Fragment() {
                     v.setTextColor(resources.getColor(R.color.text_secondary, null))
                     v.setBackgroundResource(R.drawable.bg_filter_pill)
                 }
-                pill.setTextColor(resources.getColor(R.color.text_on_cyan, null))
+                pill.setTextColor(resources.getColor(R.color.blue_primary, null))
                 pill.setBackgroundResource(R.drawable.bg_filter_pill_active)
                 viewModel.filter(type)
             }
@@ -97,10 +104,15 @@ class CompletedFragment : Fragment() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is CompletedState.Loading -> {
-                    binding.rvCompleted.visibility = View.GONE
+                    if (!binding.swipeRefresh.isRefreshing) {
+                        binding.rvCompleted.visibility = View.GONE
+                        binding.progressBar.visibility = View.VISIBLE
+                    }
                     binding.emptyState.visibility = View.GONE
                 }
                 is CompletedState.Success -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     if (state.forms.isEmpty()) {
                         binding.rvCompleted.visibility = View.GONE
                         binding.emptyState.visibility = View.VISIBLE
@@ -108,7 +120,6 @@ class CompletedFragment : Fragment() {
                         binding.rvCompleted.visibility = View.VISIBLE
                         binding.emptyState.visibility = View.GONE
                         adapter.submitList(state.forms)
-                        binding.rvCompleted.scrollToPosition(0)
                     }
                     // Stats aligned with web MyCompletedFormsPage:
                     // tvSubmittedCount  = Total Submitted
@@ -119,6 +130,8 @@ class CompletedFragment : Fragment() {
                     binding.tvLastDate.text        = state.avgScoreGiven
                 }
                 is CompletedState.Error -> {
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.progressBar.visibility = View.GONE
                     binding.rvCompleted.visibility = View.GONE
                     binding.emptyState.visibility = View.VISIBLE
                 }
