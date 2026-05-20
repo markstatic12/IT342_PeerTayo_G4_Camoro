@@ -9,7 +9,8 @@ import com.example.peertayo_mobile.data.model.EvaluationResultSummary
 import com.example.peertayo_mobile.databinding.ItemResultCardBinding
 
 class ResultsAdapter(
-    private val onClick: (EvaluationResultSummary) -> Unit
+    private val onClick: (EvaluationResultSummary) -> Unit,
+    private val onArchiveClick: (EvaluationResultSummary) -> Unit
 ) : ListAdapter<EvaluationResultSummary, ResultsAdapter.ViewHolder>(DIFF) {
 
     companion object {
@@ -35,12 +36,13 @@ class ResultsAdapter(
             // Context Menu (GAP-01)
             binding.btnMenu.setOnClickListener { view ->
                 val popup = android.widget.PopupMenu(view.context, view)
-                popup.menu.add("Archive")
-                popup.menu.add("Delete")
+                popup.menu.add(if (item.archived) "Unarchive" else "Archive")
                 popup.setOnMenuItemClickListener { menuItem ->
                     when (menuItem.title) {
-                        "Archive" -> { /* TODO: API Archive */ true }
-                        "Delete" -> { /* TODO: API Delete */ true }
+                        "Archive", "Unarchive" -> {
+                            onArchiveClick(item)
+                            true
+                        }
                         else -> false
                     }
                 }

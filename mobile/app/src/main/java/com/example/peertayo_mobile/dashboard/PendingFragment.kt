@@ -58,6 +58,7 @@ class PendingFragment : Fragment() {
                 putExtra("EVAL_TITLE", form.title)
                 putExtra("EVALUATEE_NAME", evaluatee.name)
                 putExtra("DEADLINE", form.deadline ?: "")
+                putExtra("EVALUATION_MODE", form.evaluationMode)
             }
             startActivity(intent)
         }

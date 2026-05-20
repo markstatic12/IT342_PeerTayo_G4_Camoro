@@ -40,6 +40,7 @@ class ResultsFragment : Fragment() {
         setupViewModel()
         setupRecyclerView()
         setupFilterTabs()
+        setupArchivedToggle()
         setupSwipeRefresh()
         observeViewModel()
     }
@@ -55,7 +56,8 @@ class ResultsFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = ResultsAdapter { resultSummary ->
+        adapter = ResultsAdapter(
+            onClick = { resultSummary ->
             val fragment = ResultDetailFragment.newInstance(
                 title = resultSummary.title,
                 average = resultSummary.overallAverage ?: 0.0,
@@ -72,7 +74,9 @@ class ResultsFragment : Fragment() {
                 .replace(R.id.fragmentContainer, fragment)
                 .addToBackStack(null)
                 .commit()
-        }
+            },
+            onArchiveClick = { resultSummary -> viewModel.toggleArchive(resultSummary) }
+        )
         binding.rvResults.layoutManager = LinearLayoutManager(requireContext())
         binding.rvResults.adapter = adapter
     }
@@ -80,6 +84,12 @@ class ResultsFragment : Fragment() {
     private fun setupSwipeRefresh() {
         binding.swipeRefresh.setOnRefreshListener {
             viewModel.loadResults()
+        }
+    }
+
+    private fun setupArchivedToggle() {
+        binding.switchArchived.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setShowArchived(isChecked)
         }
     }
 

@@ -8,7 +8,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.peertayo_mobile.data.model.CompletedForm
 import com.example.peertayo_mobile.databinding.ItemCompletedCardBinding
 
-class CompletedAdapter : ListAdapter<CompletedForm, CompletedAdapter.ViewHolder>(DIFF) {
+class CompletedAdapter(
+    private val onArchiveClick: (CompletedForm) -> Unit,
+    private val onDeleteClick: (CompletedForm) -> Unit
+) : ListAdapter<CompletedForm, CompletedAdapter.ViewHolder>(DIFF) {
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<CompletedForm>() {
@@ -29,12 +32,18 @@ class CompletedAdapter : ListAdapter<CompletedForm, CompletedAdapter.ViewHolder>
             // Context Menu (GAP-03)
             binding.btnMenu.setOnClickListener { view ->
                 val popup = android.widget.PopupMenu(view.context, view)
-                popup.menu.add("Archive")
+                popup.menu.add(if (item.archived) "Unarchive" else "Archive")
                 popup.menu.add("Delete")
                 popup.setOnMenuItemClickListener { menuItem ->
                     when (menuItem.title) {
-                        "Archive" -> { /* TODO: API Archive */ true }
-                        "Delete" -> { /* TODO: API Delete */ true }
+                        "Archive", "Unarchive" -> {
+                            onArchiveClick(item)
+                            true
+                        }
+                        "Delete" -> {
+                            onDeleteClick(item)
+                            true
+                        }
                         else -> false
                     }
                 }

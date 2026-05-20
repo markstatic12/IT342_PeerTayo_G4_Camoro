@@ -6,6 +6,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -44,6 +45,7 @@ class CompletedFragment : Fragment() {
         setupRecyclerView()
         setupSearch()
         setupFilterTabs()
+        setupArchivedToggle()
         setupSwipeRefresh()
         observeViewModel()
     }
@@ -59,7 +61,10 @@ class CompletedFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = CompletedAdapter()
+        adapter = CompletedAdapter(
+            onArchiveClick = { form -> viewModel.toggleArchive(form) },
+            onDeleteClick = { form -> showDeleteConfirm(form) }
+        )
         binding.rvCompleted.layoutManager = LinearLayoutManager(requireContext())
         binding.rvCompleted.adapter = adapter
     }
@@ -98,6 +103,23 @@ class CompletedFragment : Fragment() {
                 viewModel.filter(type)
             }
         }
+    }
+
+    private fun setupArchivedToggle() {
+        binding.switchArchived.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setShowArchived(isChecked)
+        }
+    }
+
+    private fun showDeleteConfirm(form: com.example.peertayo_mobile.data.model.CompletedForm) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Delete completed form?")
+            .setMessage("This completed form will be permanently deleted. This cannot be undone.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete") { _, _ ->
+                viewModel.deleteCompleted(form)
+            }
+            .show()
     }
 
     private fun observeViewModel() {

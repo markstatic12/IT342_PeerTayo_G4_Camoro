@@ -44,6 +44,7 @@ class CompletedViewModel(private val repository: EvaluationRepository) : ViewMod
     private var avgScoreGiven: String = "—"
     private var currentQuery: String = ""
     private var currentFilter: String = "all"
+    private var showArchived: Boolean = false
 
     init {
         loadCompleted()
@@ -55,11 +56,16 @@ class CompletedViewModel(private val repository: EvaluationRepository) : ViewMod
             val completedResult = repository.getCompletedForms()
             val summaryResult = repository.getSubmittedSummary()
 
-            completedResult.onSuccess { forms ->
+            completedResult.onSuccess { completed ->
+                val forms = completed.forms ?: emptyList()
                 allForms = forms
-                totalSubmitted = forms.size
-                submittedThisMonth = summaryResult.getOrNull()?.submittedThisMonth ?: 0
-                avgScoreGiven = "—" // API doesn't return per-submission rating; matches web "—" fallback
+                totalSubmitted = completed.totalSubmitted ?: forms.sumOf { it.evaluatees?.size ?: 1 }
+                submittedThisMonth = completed.submittedThisMonth
+                    ?: summaryResult.getOrNull()?.submittedThisMonth
+                    ?: 0
+                avgScoreGiven = completed.avgScoreGiven
+                    ?.let { String.format(Locale.getDefault(), "%.1f", it) }
+                    ?: "—"
                 emitFiltered()
             }.onFailure { e ->
                 _state.value = CompletedState.Error(e.message ?: "Failed to load")
@@ -77,8 +83,49 @@ class CompletedViewModel(private val repository: EvaluationRepository) : ViewMod
         emitFiltered()
     }
 
+    fun setShowArchived(show: Boolean) {
+        showArchived = show
+        emitFiltered()
+    }
+
+    fun toggleArchive(form: CompletedForm) {
+        viewModelScope.launch {
+            val result = if (form.archived) {
+                repository.unarchiveCompletedForm(form.evaluationId)
+            } else {
+                repository.archiveCompletedForm(form.evaluationId)
+            }
+
+            result.onSuccess {
+                allForms = allForms.map {
+                    if (it.evaluationId == form.evaluationId) it.copy(archived = !form.archived) else it
+                }
+                emitFiltered()
+                loadCompleted()
+            }.onFailure { e ->
+                _state.value = CompletedState.Error(e.message ?: "Unable to update archive status")
+            }
+        }
+    }
+
+    fun deleteCompleted(form: CompletedForm) {
+        viewModelScope.launch {
+            repository.deleteCompletedForm(form.evaluationId).onSuccess {
+                allForms = allForms.filterNot { it.evaluationId == form.evaluationId }
+                emitFiltered()
+                loadCompleted()
+            }.onFailure { e ->
+                _state.value = CompletedState.Error(e.message ?: "Unable to delete completed form")
+            }
+        }
+    }
+
     private fun emitFiltered() {
         var result = allForms
+
+        result = result.filter { form ->
+            if (showArchived) form.archived else !form.archived
+        }
 
         // Search by title (case-insensitive)
         if (currentQuery.isNotEmpty()) {
