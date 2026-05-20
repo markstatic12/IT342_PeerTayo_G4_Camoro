@@ -59,16 +59,16 @@ class SettingsActivity : AppCompatActivity() {
 
         // Setup Toggles (Web/Mobile Consistency)
         binding.toggleNewEval.tvToggleTitle.text = "Evaluation Assignments"
-        binding.toggleNewEval.tvToggleDesc.text = "Get notified when you are assigned as an evaluator"
+        binding.toggleNewEval.tvToggleDesc.text = "Get in-app and email alerts when you are assigned as an evaluator"
         
         binding.toggleDeadline.tvToggleTitle.text = "Deadline Reminders"
-        binding.toggleDeadline.tvToggleDesc.text = "Receive alerts for upcoming evaluation deadlines"
+        binding.toggleDeadline.tvToggleDesc.text = "Receive in-app and email reminders for evaluation deadlines"
         
         binding.toggleResults.tvToggleTitle.text = "Results Published"
-        binding.toggleResults.tvToggleDesc.text = "Notifications when evaluation results are available"
+        binding.toggleResults.tvToggleDesc.text = "In-app and email alerts when evaluation results are available"
         
-        binding.toggleSystem.tvToggleTitle.text = "System Alerts"
-        binding.toggleSystem.tvToggleDesc.text = "Critical security and system maintenance updates"
+        binding.toggleSystem.tvToggleTitle.text = "System Announcements"
+        binding.toggleSystem.tvToggleDesc.text = "Critical in-app and email updates about PeerTayo"
     }
 
     private fun fetchData() {
@@ -218,7 +218,7 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = repository.updatePreferences(prefs)
             result.onSuccess {
-                Toast.makeText(this@SettingsActivity, "Preferences synced", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@SettingsActivity, "In-app and email preferences synced", Toast.LENGTH_SHORT).show()
             }.onFailure {
                 Toast.makeText(this@SettingsActivity, "Failed to sync preferences", Toast.LENGTH_SHORT).show()
             }

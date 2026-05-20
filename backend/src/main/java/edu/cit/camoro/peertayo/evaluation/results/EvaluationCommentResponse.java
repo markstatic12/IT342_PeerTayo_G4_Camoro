@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 @Data
 @Builder
 public class EvaluationCommentResponse {
+    private String evaluatorName;
     private String comment;
     private LocalDateTime submittedAt;
 }

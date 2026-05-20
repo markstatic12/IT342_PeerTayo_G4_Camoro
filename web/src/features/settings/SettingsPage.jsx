@@ -414,7 +414,7 @@ export default function SettingsPage() {
           <div className="settings-panel">
             <div className="panel-header">
               <div className="panel-title">Notifications</div>
-              <div className="panel-sub">Control which in-app alerts PeerTayo sends you.</div>
+              <div className="panel-sub">Control which PeerTayo alerts appear in the app and arrive by email.</div>
             </div>
 
             <div className="settings-card">
@@ -422,8 +422,8 @@ export default function SettingsPage() {
                 <div className="card-head-left">
                   <div className="card-head-icon chi-blue"><SvgBell /></div>
                   <div>
-                    <div className="card-head-title">In-App Notifications</div>
-                    <div className="card-head-sub">Choose which alerts appear inside PeerTayo</div>
+                    <div className="card-head-title">In-App &amp; Email Notifications</div>
+                    <div className="card-head-sub">Choose which alerts appear inside PeerTayo and in your Gmail inbox</div>
                   </div>
                 </div>
               </div>
@@ -483,7 +483,7 @@ export default function SettingsPage() {
             )}
 
             <div className="save-bar">
-              <div className="save-bar-hint"><SvgInfo /> Preferences apply immediately to new notifications.</div>
+              <div className="save-bar-hint"><SvgInfo /> Preferences apply immediately to new in-app and email notifications.</div>
               <div className="save-bar-actions">
                 <button
                   className="s-btn s-btn-primary"

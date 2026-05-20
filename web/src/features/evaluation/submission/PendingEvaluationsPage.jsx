@@ -49,6 +49,7 @@ function groupByForm(flatList) {
         title:       item.title,
         deadline:    item.deadline,
         creatorName: item.creatorName,
+        evaluationMode: item.evaluationMode ?? 'ANONYMOUS',
         evaluatees:  [],
       });
     }

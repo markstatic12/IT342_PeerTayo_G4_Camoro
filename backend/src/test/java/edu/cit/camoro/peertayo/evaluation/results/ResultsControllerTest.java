@@ -56,6 +56,7 @@ class ResultsControllerTest {
                   "title": "Results Test Eval",
                   "description": "Test",
                   "deadline": "%s",
+                  "evaluationMode": "ANONYMOUS",
                   "evaluateeIds": [%d],
                   "evaluatorIds": [%d]
                 }

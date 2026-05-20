@@ -30,6 +30,7 @@ class EvaluationDetailsFragment : Fragment() {
 
         setupInputSync()
         setupDatePicker()
+        setupModeSelector()
         
         // Initial prefill if editing
         if (!viewModel.title.value.isNullOrEmpty()) {
@@ -41,6 +42,11 @@ class EvaluationDetailsFragment : Fragment() {
         if (!viewModel.deadline.value.isNullOrEmpty()) {
             // Simplify formatting for display
             binding.tvDeadline.text = viewModel.deadline.value?.replace("T", " ") ?: ""
+        }
+        if (viewModel.evaluationMode.value == "IDENTIFIED") {
+            binding.rbIdentified.isChecked = true
+        } else {
+            binding.rbAnonymous.isChecked = true
         }
     }
 
@@ -78,6 +84,12 @@ class EvaluationDetailsFragment : Fragment() {
                 showTimePicker(date)
             }
             datePicker.show(childFragmentManager, "date_picker")
+        }
+    }
+
+    private fun setupModeSelector() {
+        binding.rgEvaluationMode.setOnCheckedChangeListener { _, checkedId ->
+            viewModel.evaluationMode.value = if (checkedId == R.id.rbIdentified) "IDENTIFIED" else "ANONYMOUS"
         }
     }
 

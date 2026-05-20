@@ -75,6 +75,7 @@ class FormsFragment : Fragment() {
                     putExtra("EDIT_TITLE", ev.title)
                     putExtra("EDIT_DESCRIPTION", ev.description ?: "")
                     putExtra("EDIT_DEADLINE", ev.deadline ?: "")
+                    putExtra("EDIT_EVALUATION_MODE", ev.evaluationMode ?: "ANONYMOUS")
                 }
                 startActivity(intent)
             },

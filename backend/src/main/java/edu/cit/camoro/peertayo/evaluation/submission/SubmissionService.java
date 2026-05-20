@@ -5,11 +5,14 @@ import edu.cit.camoro.peertayo.auth.repository.UserRepository;
 import edu.cit.camoro.peertayo.evaluation.entity.Criterion;
 import edu.cit.camoro.peertayo.evaluation.entity.EvaluationAssignment;
 import edu.cit.camoro.peertayo.evaluation.entity.EvaluationForm;
+import edu.cit.camoro.peertayo.evaluation.entity.EvaluationMode;
 import edu.cit.camoro.peertayo.evaluation.entity.Rating;
 import edu.cit.camoro.peertayo.evaluation.repository.CriterionRepository;
 import edu.cit.camoro.peertayo.evaluation.repository.EvaluationAssignmentRepository;
 import edu.cit.camoro.peertayo.evaluation.repository.EvaluationFormRepository;
 import edu.cit.camoro.peertayo.evaluation.repository.RatingRepository;
+import edu.cit.camoro.peertayo.notification.entity.NotificationType;
+import edu.cit.camoro.peertayo.notification.shared.NotificationService;
 import edu.cit.camoro.peertayo.shared.exception.BusinessRuleException;
 import edu.cit.camoro.peertayo.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,7 @@ public class SubmissionService {
     private final CriterionRepository criterionRepository;
     private final RatingRepository ratingRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
         public List<PendingEvaluationResponse> getPending(String email, boolean archived) {
@@ -46,7 +50,9 @@ public class SubmissionService {
                         .title(item.getEvaluation().getTitle())
                         .deadline(item.getEvaluation().getDeadline())
                         .evaluateeName(fullName(item.getEvaluatee()))
+                        .evaluateeId(item.getEvaluatee().getId())
                         .creatorName(fullName(item.getEvaluation().getCreatedBy()))
+                        .evaluationMode(modeName(item.getEvaluation()))
                         .archived(item.isArchivedByEvaluator())
                         .build())
                 .toList();
@@ -166,6 +172,10 @@ public class SubmissionService {
             throw new BusinessRuleException("EVAL-003", "You are not authorized to submit this evaluation");
         }
 
+        if (assignment.getEvaluator().getId().equals(assignment.getEvaluatee().getId())) {
+            throw new BusinessRuleException("EVAL-SELF", "Users cannot evaluate themselves");
+        }
+
         if (assignment.isSubmitted()) {
             throw new BusinessRuleException("EVAL-002", "You have already submitted this evaluation");
         }
@@ -210,6 +220,16 @@ public class SubmissionService {
         }
         
         evaluationAssignmentRepository.save(assignment);
+
+        String creatorMessage = isIdentified(evaluation)
+                ? fullName(currentUser) + " submitted an evaluation for " + fullName(assignment.getEvaluatee()) + " in '" + evaluation.getTitle() + "'."
+                : fullName(currentUser) + " submitted an anonymous peer evaluation in '" + evaluation.getTitle() + "'.";
+        notificationService.send(evaluation.getCreatedBy(), creatorMessage, NotificationType.SUBMISSION_RECEIVED);
+        notificationService.send(
+                assignment.getEvaluatee(),
+                "A new evaluation result for '" + evaluation.getTitle() + "' is available.",
+                NotificationType.RESULTS_PUBLISHED
+        );
     }
 
         private List<CompletedFormResponse> buildCompletedForms(List<EvaluationAssignment> assignments) {
@@ -265,6 +285,7 @@ public class SubmissionService {
                     .evaluationId(evaluation.getId())
                     .title(evaluation.getTitle())
                     .creatorName(creatorName)
+                    .evaluationMode(modeName(evaluation))
                     .submittedAt(latestSubmittedAt)
                     .totalEvaluatees(group.size())
                     .archived(archived)
@@ -286,5 +307,16 @@ public class SubmissionService {
 
     private String fullName(User user) {
         return (user.getFirstName() + " " + user.getLastName()).trim();
+    }
+
+    private boolean isIdentified(EvaluationForm evaluation) {
+        return evaluation.getEvaluationMode() == EvaluationMode.IDENTIFIED;
+    }
+
+    private String modeName(EvaluationForm evaluation) {
+        EvaluationMode mode = evaluation.getEvaluationMode() == null
+            ? EvaluationMode.ANONYMOUS
+            : evaluation.getEvaluationMode();
+        return mode.name();
     }
 }

@@ -57,6 +57,7 @@ class SubmissionControllerTest {
                   "title": "Sub Test Eval",
                   "description": "Test",
                   "deadline": "%s",
+                  "evaluationMode": "ANONYMOUS",
                   "evaluateeIds": [%d],
                   "evaluatorIds": [%d]
                 }

@@ -56,6 +56,7 @@ class EvaluationFormControllerTest {
                   "title": "Q1 Review",
                   "description": "Quarterly peer review",
                   "deadline": "%s",
+                  "evaluationMode": "ANONYMOUS",
                   "evaluateeIds": [%d],
                   "evaluatorIds": [%d]
                 }
@@ -92,13 +93,13 @@ class EvaluationFormControllerTest {
     }
 
     @Test
-    @DisplayName("POST /evaluations — self-evaluation is skipped silently (BR-001)")
+    @DisplayName("POST /evaluations — all-self assignment is rejected (BR-001)")
     void create_selfEvaluation_skipped() throws Exception {
         mockMvc.perform(post("/api/v1/evaluations")
                         .header("Authorization", "Bearer " + facilitatorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createBody(evaluateeId, evaluateeId)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test
@@ -154,7 +155,8 @@ class EvaluationFormControllerTest {
                 {
                   "title": "Updated Title",
                   "description": "Updated desc",
-                  "deadline": "%s"
+                  "deadline": "%s",
+                  "evaluationMode": "IDENTIFIED"
                 }
                 """.formatted(futureDeadline());
 

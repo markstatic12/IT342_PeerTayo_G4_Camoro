@@ -40,6 +40,7 @@ class CreateEvaluationActivity : AppCompatActivity() {
             viewModel.title.value = intent.getStringExtra("EDIT_TITLE") ?: ""
             viewModel.description.value = intent.getStringExtra("EDIT_DESCRIPTION") ?: ""
             viewModel.deadline.value = intent.getStringExtra("EDIT_DEADLINE") ?: ""
+            viewModel.evaluationMode.value = intent.getStringExtra("EDIT_EVALUATION_MODE") ?: "ANONYMOUS"
         }
     }
 
@@ -114,6 +115,7 @@ class CreateEvaluationActivity : AppCompatActivity() {
         val title = viewModel.title.value ?: ""
         val desc = viewModel.description.value
         val deadline = viewModel.deadline.value ?: ""
+        val evaluationMode = viewModel.evaluationMode.value ?: "ANONYMOUS"
         val evaluators = viewModel.evaluators.value?.map { it.id } ?: emptyList()
         val evaluatees = viewModel.evaluatees.value?.map { it.id } ?: emptyList()
 
@@ -125,6 +127,7 @@ class CreateEvaluationActivity : AppCompatActivity() {
                 title = title,
                 description = desc,
                 deadline = deadline,
+                evaluationMode = evaluationMode,
                 evaluatorIds = evaluators,
                 evaluateeIds = evaluatees
             )
@@ -136,10 +139,10 @@ class CreateEvaluationActivity : AppCompatActivity() {
             }
             
             result.onSuccess { res ->
-                val msg = if (viewModel.evaluationId != null) "✅ Evaluation Updated Successfully!" else "✅ Evaluation Created Successfully!"
+                val msg = if (viewModel.evaluationId != null) "Evaluation updated successfully" else "Evaluation created successfully"
                 Toast.makeText(this@CreateEvaluationActivity, msg, Toast.LENGTH_SHORT).show()
                 if (res?.roleUpgraded == true) {
-                    Toast.makeText(this@CreateEvaluationActivity, "🎉 Account upgraded! You are now a FACILITATOR.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@CreateEvaluationActivity, "Account upgraded. You are now a facilitator.", Toast.LENGTH_LONG).show()
                 }
                 finish()
             }.onFailure { e ->

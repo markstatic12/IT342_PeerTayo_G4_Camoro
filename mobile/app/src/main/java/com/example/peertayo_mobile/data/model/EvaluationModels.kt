@@ -10,7 +10,8 @@ data class PendingEvaluationsResponse(
 
 data class PendingEvaluation(
     @SerializedName("id") val id: Long,
-    @SerializedName(value = "evaluationId", alternate = ["evaluation_id"]) val evaluationId: Long,
+    @SerializedName(value = "assignmentId", alternate = ["assignment_id"]) val assignmentId: Long? = null,
+    @SerializedName(value = "evaluationId", alternate = ["evaluation_id"]) val evaluationId: Long? = null,
     @SerializedName("title") val title: String,
     @SerializedName("description") val description: String?,
     @SerializedName("evaluateeName") val evaluateeName: String,
@@ -18,6 +19,7 @@ data class PendingEvaluation(
     @SerializedName("deadline") val deadline: String?,
     @SerializedName("creatorName") val creatorName: String?,
     @SerializedName("status") val status: String?,
+    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
     @SerializedName("criteria") val criteria: List<Criterion>?
 )
 
@@ -30,13 +32,13 @@ data class Criterion(
 // ── Submit Evaluation ────────────────────────────────────────────────
 
 data class SubmitEvaluationRequest(
-    @SerializedName("ratings") val ratings: List<RatingEntry>,
+    @SerializedName("responses") val responses: List<RatingEntry>,
     @SerializedName("comment") val comment: String?
 )
 
 data class RatingEntry(
     @SerializedName("criteriaId") val criteriaId: Long,
-    @SerializedName("score") val score: Int
+    @SerializedName("rating") val rating: Int
 )
 
 // ── Submitted Summary ────────────────────────────────────────────────
@@ -70,27 +72,63 @@ data class EvaluationResultSummary(
     @SerializedName("evaluationId") val evaluationId: Long,
     @SerializedName("title") val title: String,
     @SerializedName("createdByName") val createdByName: String?,
+    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
     @SerializedName("overallAverage") val overallAverage: Double?,
     @SerializedName("totalResponses") val totalResponses: Int?,
     @SerializedName("submittedAt") val submittedAt: String?,
     @SerializedName("questionAverages") val questionAverages: List<QuestionAverage>?,
-    @SerializedName("comments") val comments: List<String>?
+    @SerializedName("comments") val comments: List<String>?,
+    @SerializedName("archived") val archived: Boolean = false
 )
 
 // ── Completed Forms ──────────────────────────────────────────────────
 
+data class CompletedFormsEnvelope(
+    @SerializedName("completed") val completed: CompletedFormsResponse?
+)
+
 data class CompletedFormsResponse(
-    @SerializedName("completed") val completed: List<CompletedForm>?
+    @SerializedName("totalSubmitted") val totalSubmitted: Int? = null,
+    @SerializedName("submittedThisMonth") val submittedThisMonth: Int? = null,
+    @SerializedName("avgScoreGiven") val avgScoreGiven: Double? = null,
+    @SerializedName("forms") val forms: List<CompletedForm>? = null
 )
 
 data class CompletedForm(
-    @SerializedName("id") val id: Long,
     @SerializedName("evaluationId") val evaluationId: Long,
     @SerializedName("title") val title: String,
-    @SerializedName("evaluateeName") val evaluateeName: String,
-    @SerializedName("evaluateeId") val evaluateeId: Long?,
+    @SerializedName("creatorName") val creatorName: String?,
+    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
     @SerializedName("submittedAt") val submittedAt: String?,
-    @SerializedName("comment") val comment: String?
+    @SerializedName("totalEvaluatees") val totalEvaluatees: Int?,
+    @SerializedName("archived") val archived: Boolean = false,
+    @SerializedName("evaluatees") val evaluatees: List<CompletedEvaluatee>?
+) {
+    val id: Long get() = evaluationId
+    val evaluateeName: String
+        get() {
+            val names = evaluatees.orEmpty().mapNotNull { it.evaluateeName.takeIf(String::isNotBlank) }
+            return when {
+                names.isEmpty() -> "No evaluatees"
+                names.size == 1 -> names.first()
+                else -> "${names.first()} +${names.size - 1} more"
+            }
+        }
+}
+
+data class CompletedEvaluatee(
+    @SerializedName("assignmentId") val assignmentId: Long,
+    @SerializedName("evaluateeName") val evaluateeName: String,
+    @SerializedName("submittedAt") val submittedAt: String?,
+    @SerializedName("comment") val comment: String?,
+    @SerializedName("criteria") val criteria: List<CompletedCriterion>?
+)
+
+data class CompletedCriterion(
+    @SerializedName("criteriaId") val criteriaId: Long?,
+    @SerializedName("criteriaName") val criteriaName: String?,
+    @SerializedName("criteriaDescription") val criteriaDescription: String?,
+    @SerializedName("rating") val rating: Int?
 )
 
 // ── Created Evaluations (Facilitator) ────────────────────────────────
@@ -105,6 +143,7 @@ data class CreatedEvaluation(
     @SerializedName("description") val description: String?,
     @SerializedName("deadline") val deadline: String?,
     @SerializedName("status") val status: String?,
+    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
     @SerializedName("evaluatorCount") val evaluatorCount: Int?,
     @SerializedName("evaluateeCount") val evaluateeCount: Int?,
     @SerializedName("submissionCount") val submissionCount: Int?,
@@ -117,6 +156,7 @@ data class CreateEvaluationRequest(
     @SerializedName("title") val title: String,
     @SerializedName("description") val description: String?,
     @SerializedName("deadline") val deadline: String,
+    @SerializedName("evaluationMode") val evaluationMode: String,
     @SerializedName("evaluatorIds") val evaluatorIds: List<Long>,
     @SerializedName("evaluateeIds") val evaluateeIds: List<Long>
 )
@@ -126,6 +166,8 @@ data class CreateEvaluationResponse(
 )
 
 data class EvaluationResultsResponse(
+    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
+    @SerializedName("evaluatorIdentitiesVisible") val evaluatorIdentitiesVisible: Boolean = false,
     @SerializedName("evaluatees") val evaluatees: List<EvaluateeResult>?
 )
 
@@ -146,6 +188,8 @@ data class EvaluateeSubmission(
 data class EvaluateeSubmissionsResponse(
     @SerializedName("evaluators") val evaluators: List<EvaluatorSubmission>?,
     @SerializedName("evaluateeName") val evaluateeName: String?,
+    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
+    @SerializedName("evaluatorIdentitiesVisible") val evaluatorIdentitiesVisible: Boolean = false,
     @SerializedName("submittedCount") val submittedCount: Int?,
     @SerializedName("totalCount") val totalCount: Int?
 )

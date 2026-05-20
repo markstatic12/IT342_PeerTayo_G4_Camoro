@@ -97,6 +97,7 @@ export default function EvaluateeResultsPage() {
   const evaluateeName = data?.evaluateeName ?? 'Unknown';
   const submittedCount = data?.submittedCount ?? 0;
   const totalCount = data?.totalCount ?? 0;
+  const identitiesVisible = data?.evaluatorIdentitiesVisible === true;
 
   return (
     <div className="erp-page animate-page">
@@ -150,8 +151,16 @@ export default function EvaluateeResultsPage() {
               <span>Evaluatee: {evaluateeName}</span>
               <span className="erp-meta-sep">·</span>
               <span>{submittedCount} of {totalCount} evaluations submitted</span>
+              <span className="erp-meta-sep">/</span>
+              <span>{identitiesVisible ? 'Identified responses' : 'Anonymous responses'}</span>
             </div>
           </div>
+
+          {!identitiesVisible && (
+            <div className="erp-anon-notice">
+              Feedback is anonymous for this evaluation. Evaluator completion is tracked, but names are not connected to ratings or comments in this view.
+            </div>
+          )}
 
           {/* Two-column layout */}
           <div className="erp-layout">
@@ -162,28 +171,29 @@ export default function EvaluateeResultsPage() {
               {evaluators.length === 0 ? (
                 <div className="erp-state" style={{ padding:'24px 0', fontSize:12 }}>No evaluators assigned.</div>
               ) : (
-                evaluators.map((ev) => {
-                  const color = avatarColor(ev.evaluatorName);
+                evaluators.map((ev, index) => {
+                  const label = identitiesVisible ? ev.evaluatorName : `Evaluator ${index + 1}`;
+                  const color = avatarColor(label);
                   const isSelected = selectedEv?.evaluatorId === ev.evaluatorId;
                   return (
                     <div
-                      key={ev.evaluatorId}
+                      key={ev.evaluatorId ?? index}
                       className={`erp-ev-card${ev.submitted ? ' erp-ev-submitted' : ' erp-ev-pending'}${isSelected ? ' erp-ev-selected' : ''}`}
-                      onClick={() => ev.submitted && setSelectedEv(ev)}
+                      onClick={() => identitiesVisible && ev.submitted && setSelectedEv(ev)}
                     >
                       <div
                         className="erp-ev-avatar"
                         style={{ background: `${color}22`, color, border: `1.5px solid ${color}44` }}
                       >
-                        {initials(ev.evaluatorName)}
+                        {initials(label)}
                       </div>
                       <div className="erp-ev-info">
-                        <div className="erp-ev-name">{ev.evaluatorName}</div>
+                        <div className="erp-ev-name">{label}</div>
                         <div className={`erp-ev-tag${ev.submitted ? ' erp-ev-tag--done' : ''}`}>
                           {ev.submitted ? '✓ Submitted' : 'Pending'}
                         </div>
                       </div>
-                      {ev.submitted && ev.overallAverage > 0 && (
+                      {identitiesVisible && ev.submitted && ev.overallAverage > 0 && (
                         <div className="erp-ev-score" style={{ color }}>
                           {ev.overallAverage.toFixed(1)}
                         </div>
@@ -196,7 +206,56 @@ export default function EvaluateeResultsPage() {
 
             {/* ── RIGHT: detail panel ── */}
             <div className="erp-right">
-              {!selectedEv || !selectedEv.submitted ? (
+              {!identitiesVisible ? (
+                <div className="erp-detail">
+                  <div className="erp-detail-head">
+                    <div className="erp-detail-info">
+                      <div className="erp-detail-name">Anonymous aggregate feedback</div>
+                      <div className="erp-detail-sub">Ratings and comments are not attributable to individual evaluators</div>
+                    </div>
+                    <div className="erp-detail-score-hero">
+                      <div className="erp-detail-score-num">
+                        {toFixed(data?.overallAverage, 1)}
+                      </div>
+                      <div className="erp-detail-score-denom">out of 5.0</div>
+                    </div>
+                  </div>
+
+                  {data?.criteriaAverages?.length > 0 && (
+                    <div className="erp-crit-section">
+                      <div className="erp-crit-label">Criteria Averages</div>
+                      <div className="erp-crit-grid">
+                        {data.criteriaAverages.map((r, i) => {
+                          const color = CRITERIA_COLORS[i % CRITERIA_COLORS.length];
+                          return (
+                            <div className="erp-crit-row" key={r.criteriaId ?? i}>
+                              <div className="erp-crit-num" style={{ background: `${color}22`, color }}>
+                                {String(r.criteriaId ?? i + 1).padStart(2, '0')}
+                              </div>
+                              <div className="erp-crit-name">{r.criteriaName}</div>
+                              <DotTrack score={r.average} color={color} />
+                              <div className="erp-crit-score" style={{ color }}>
+                                {toFixed(r.average, 1)}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {data?.comments?.length > 0 && (
+                    <div className="erp-comment-section">
+                      <div className="erp-crit-label">Anonymous Comments</div>
+                      {data.comments.map((item, i) => (
+                        <div className="erp-comment" key={`${item.submittedAt ?? 'comment'}-${i}`}>
+                          <div className="erp-comment-text">"{item.comment}"</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : !selectedEv || !selectedEv.submitted ? (
                 <div className="erp-right-empty">
                   <div className="erp-right-empty-icon"><IcoChart /></div>
                   <div className="erp-right-empty-txt">Select an evaluator to view their submission</div>

@@ -39,3 +39,14 @@ CHECK (evaluator_id <> evaluatee_id);
 ALTER TABLE evaluations
 ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP,
 ADD COLUMN IF NOT EXISTS permanently_closed BOOLEAN DEFAULT FALSE;
+
+-- Evaluation visibility mode. Existing evaluations default to anonymous to avoid accidental deanonymization.
+ALTER TABLE evaluations
+ADD COLUMN IF NOT EXISTS evaluation_mode VARCHAR(20) NOT NULL DEFAULT 'ANONYMOUS';
+
+ALTER TABLE evaluations
+DROP CONSTRAINT IF EXISTS chk_evaluation_mode;
+
+ALTER TABLE evaluations
+ADD CONSTRAINT chk_evaluation_mode
+CHECK (evaluation_mode IN ('ANONYMOUS', 'IDENTIFIED'));

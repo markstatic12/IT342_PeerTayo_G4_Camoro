@@ -129,6 +129,8 @@ export default function EvaluationResultsPage() {
 
   const evaluatees = results?.evaluatees ?? [];
   const statusKey = normalizedStatus(meta);
+  const evaluationMode = results?.evaluationMode ?? meta?.evaluationMode ?? 'ANONYMOUS';
+  const identitiesVisible = results?.evaluatorIdentitiesVisible === true || evaluationMode === 'IDENTIFIED';
 
   return (
     <div className="er-page animate-page">
@@ -180,6 +182,10 @@ export default function EvaluationResultsPage() {
               {meta?.createdAt && <span>Created {formatDate(meta.createdAt)}</span>}
               {meta?.createdAt && <span className="er-meta-dot">·</span>}
               {meta?.submissionProgress && <span>Based on {meta.submissionCount ?? 0} response{meta.submissionCount !== 1 ? 's' : ''}</span>}
+              <span className="er-meta-dot">Â·</span>
+              <span className={`er-badge er-badge--${identitiesVisible ? 'active' : 'attention'}`}>
+                {identitiesVisible ? 'Identified' : 'Anonymous'}
+              </span>
               {meta?.status && (
                 <>
                   <span className="er-meta-dot">·</span>

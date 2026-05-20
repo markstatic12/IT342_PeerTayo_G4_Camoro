@@ -4,6 +4,7 @@ import edu.cit.camoro.peertayo.auth.entity.User;
 import edu.cit.camoro.peertayo.auth.repository.UserRepository;
 import edu.cit.camoro.peertayo.evaluation.entity.EvaluationAssignment;
 import edu.cit.camoro.peertayo.evaluation.entity.EvaluationForm;
+import edu.cit.camoro.peertayo.evaluation.entity.EvaluationMode;
 import edu.cit.camoro.peertayo.evaluation.entity.Rating;
 import edu.cit.camoro.peertayo.evaluation.repository.EvaluationAssignmentRepository;
 import edu.cit.camoro.peertayo.evaluation.repository.EvaluationFormRepository;
@@ -71,6 +72,7 @@ public class ResultsService {
 
         User evaluatee = userRepository.findById(evaluateeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluatee not found"));
+        boolean identitiesVisible = isIdentified(evaluation);
 
         // All assignments for this evaluatee in this evaluation
         List<EvaluationAssignment> allAssignments =
@@ -86,38 +88,60 @@ public class ResultsService {
 
             double avg = ratings.stream().mapToInt(Rating::getRating).average().orElse(0);
 
-            List<CriterionRatingResponse> criteriaRatings = ratings.stream()
+            List<CriterionRatingResponse> criteriaRatings = identitiesVisible ? ratings.stream()
                     .sorted(Comparator.comparing(r -> r.getCriterion().getId()))
                     .map(r -> CriterionRatingResponse.builder()
                             .criteriaId(r.getCriterion().getId())
                             .criteriaName(r.getCriterion().getTitle())
                             .score(r.getRating())
                             .build())
-                    .toList();
+                    .toList() : Collections.emptyList();
 
             return EvaluatorSubmissionResponse.builder()
-                    .evaluatorId(evaluator.getId())
-                    .evaluatorName(evaluatorName)
-                    .overallAverage(avg)
+                    .evaluatorId(identitiesVisible ? evaluator.getId() : null)
+                    .evaluatorName(identitiesVisible ? evaluatorName : null)
+                    .evaluatorIdentityVisible(identitiesVisible)
+                    .overallAverage(identitiesVisible ? avg : null)
                     .submitted(assignment.isSubmitted())
                     .submittedAt(assignment.getSubmittedAt())
-                    .comment(assignment.getComment())
+                    .comment(identitiesVisible ? assignment.getComment() : null)
                     .criteriaRatings(criteriaRatings)
                     .build();
         }).toList();
 
+        List<EvaluationAssignment> submittedAssignments = allAssignments.stream()
+                .filter(EvaluationAssignment::isSubmitted)
+                .toList();
+        List<Rating> submittedRatings = submittedAssignments.isEmpty()
+                ? Collections.emptyList()
+                : ratingRepository.findAllByAssignmentInAndActiveTrue(submittedAssignments);
+
+        List<EvaluationCommentResponse> comments = submittedAssignments.stream()
+                .filter(a -> a.getComment() != null && !a.getComment().isBlank())
+                .map(a -> EvaluationCommentResponse.builder()
+                        .evaluatorName(identitiesVisible ? fullName(a.getEvaluator()) : null)
+                        .comment(a.getComment())
+                        .submittedAt(a.getSubmittedAt())
+                        .build())
+                .sorted(Comparator.comparing(EvaluationCommentResponse::getSubmittedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+
         long submittedCount = allAssignments.stream().filter(EvaluationAssignment::isSubmitted).count();
-        double overallAvg = evaluators.stream()
-                .filter(EvaluatorSubmissionResponse::isSubmitted)
-                .mapToDouble(EvaluatorSubmissionResponse::getOverallAverage)
+        double overallAvg = submittedRatings.stream()
+                .mapToInt(Rating::getRating)
                 .average().orElse(0);
 
         return EvaluateeSubmissionsResponse.builder()
                 .evaluateeId(evaluateeId)
                 .evaluateeName((evaluatee.getFirstName() + " " + evaluatee.getLastName()).trim())
+                .evaluationMode(modeName(evaluation))
+                .evaluatorIdentitiesVisible(identitiesVisible)
                 .submittedCount((int) submittedCount)
                 .totalCount(allAssignments.size())
                 .overallAverage(overallAvg)
+                .criteriaAverages(toCriterionAverages(submittedRatings))
+                .comments(comments)
                 .evaluators(evaluators)
                 .build();
     }
@@ -165,6 +189,8 @@ public class ResultsService {
 
         return EvaluationResultsResponse.builder()
                 .evaluationId(evaluation.getId())
+                .evaluationMode(modeName(evaluation))
+                .evaluatorIdentitiesVisible(isIdentified(evaluation))
                 .evaluatees(evaluatees)
                 .build();
     }
@@ -207,6 +233,7 @@ public class ResultsService {
         List<EvaluationCommentResponse> comments = assignments.stream()
                 .filter(a -> a.getComment() != null && !a.getComment().isBlank())
                 .map(a -> EvaluationCommentResponse.builder()
+                        .evaluatorName(isIdentified(evaluation) ? fullName(a.getEvaluator()) : null)
                         .comment(a.getComment())
                         .submittedAt(a.getSubmittedAt())
                         .build())
@@ -228,6 +255,7 @@ public class ResultsService {
                 .evaluationId(evaluation.getId())
                 .title(evaluation.getTitle())
                 .createdByName(creatorName)
+                .evaluationMode(modeName(evaluation))
                 .submittedAt(latestSubmittedAt)
                 .responses(assignments.size())
                 .overallAverage(overallAverage)
@@ -240,5 +268,20 @@ public class ResultsService {
     private User getUser(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    private boolean isIdentified(EvaluationForm evaluation) {
+        return evaluation.getEvaluationMode() == EvaluationMode.IDENTIFIED;
+    }
+
+    private String modeName(EvaluationForm evaluation) {
+        EvaluationMode mode = evaluation.getEvaluationMode() == null
+                ? EvaluationMode.ANONYMOUS
+                : evaluation.getEvaluationMode();
+        return mode.name();
+    }
+
+    private String fullName(User user) {
+        return (user.getFirstName() + " " + user.getLastName()).trim();
     }
 }

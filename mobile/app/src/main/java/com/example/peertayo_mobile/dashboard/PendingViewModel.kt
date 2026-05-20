@@ -29,6 +29,7 @@ data class PendingForm(
     val title: String,
     val deadline: String?,
     val creatorName: String?,
+    val evaluationMode: String,
     val evaluatees: List<PendingEvaluatee>
 ) {
     /** Precise check if the deadline has passed. */
@@ -133,21 +134,24 @@ class PendingViewModel(
     private fun groupByForm(flat: List<PendingEvaluation>): List<PendingForm> {
         val map = LinkedHashMap<String, PendingForm>()
         for (item in flat) {
+            val evaluationId = item.evaluationId ?: item.id
+            val assignmentId = item.assignmentId ?: item.id
             // Fallback to grouping by title if the backend sends evaluationId as 0 due to JSON mapping differences
-            val formKey = if (item.evaluationId != 0L) item.evaluationId.toString() else item.title
+            val formKey = if (evaluationId != 0L) evaluationId.toString() else item.title
             
             val evaluatee = PendingEvaluatee(
-                assignmentId = item.id,
+                assignmentId = assignmentId,
                 name = item.evaluateeName,
                 evaluateeId = item.evaluateeId
             )
             val existing = map[formKey]
             if (existing == null) {
                 map[formKey] = PendingForm(
-                    id = item.evaluationId,
+                    id = evaluationId,
                     title = item.title,
                     deadline = item.deadline,
                     creatorName = item.creatorName,
+                    evaluationMode = item.evaluationMode ?: "ANONYMOUS",
                     evaluatees = listOf(evaluatee)
                 )
             } else {

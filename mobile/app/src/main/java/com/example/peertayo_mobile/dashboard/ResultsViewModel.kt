@@ -37,6 +37,9 @@ class ResultsViewModel(private val repository: EvaluationRepository) : ViewModel
     private var cachedResults: MyResults? = null
     private var cachedHighestCriterion: String = "—"
 
+    private var currentFilter: String = "all"
+    private var showArchived: Boolean = false
+
     init {
         loadResults()
     }
@@ -54,7 +57,7 @@ class ResultsViewModel(private val repository: EvaluationRepository) : ViewModel
                     ?.maxByOrNull { it.average }
                     ?.criteriaName ?: "—"
 
-                emitFiltered("all")
+                emitFiltered(currentFilter)
             }.onFailure { e ->
                 _state.value = ResultsState.Error(e.message ?: "Failed to load results")
             }
@@ -68,14 +71,44 @@ class ResultsViewModel(private val repository: EvaluationRepository) : ViewModel
      * - "recent"  → sorted by submittedAt descending (most recent first)
      */
     fun filter(type: String) {
+        currentFilter = type
         emitFiltered(type)
     }
 
+    fun setShowArchived(show: Boolean) {
+        showArchived = show
+        emitFiltered(currentFilter)
+    }
+
+    fun toggleArchive(item: EvaluationResultSummary) {
+        viewModelScope.launch {
+            val result = if (item.archived) {
+                repository.unarchiveMyResult(item.evaluationId)
+            } else {
+                repository.archiveMyResult(item.evaluationId)
+            }
+
+            result.onSuccess {
+                allEvaluations = allEvaluations.map {
+                    if (it.evaluationId == item.evaluationId) it.copy(archived = !item.archived) else it
+                }
+                cachedResults = cachedResults?.copy(evaluations = allEvaluations)
+                emitFiltered(currentFilter)
+                loadResults()
+            }.onFailure { e ->
+                _state.value = ResultsState.Error(e.message ?: "Unable to update archive status")
+            }
+        }
+    }
+
     private fun emitFiltered(type: String) {
+        val visible = allEvaluations.filter { item ->
+            if (showArchived) item.archived else !item.archived
+        }
         val filtered = when (type) {
-            "highest" -> allEvaluations.sortedByDescending { it.overallAverage ?: 0.0 }
-            "recent"  -> allEvaluations.sortedByDescending { it.submittedAt ?: "" }
-            else      -> allEvaluations
+            "highest" -> visible.sortedByDescending { it.overallAverage ?: 0.0 }
+            "recent"  -> visible.sortedByDescending { it.submittedAt ?: "" }
+            else      -> visible
         }
         _state.value = ResultsState.Success(
             results = cachedResults,

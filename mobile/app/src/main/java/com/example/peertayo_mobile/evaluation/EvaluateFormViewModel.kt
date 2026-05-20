@@ -51,10 +51,10 @@ class EvaluateFormViewModel(private val repository: EvaluationRepository) : View
         viewModelScope.launch {
             _submitState.value = EvalFormState.Submitting
             val entries = _ratings.map { (criteriaId, score) ->
-                RatingEntry(criteriaId = criteriaId, score = score)
+                RatingEntry(criteriaId = criteriaId, rating = score)
             }
             val request = SubmitEvaluationRequest(
-                ratings = entries,
+                responses = entries,
                 comment = comment?.takeIf { it.isNotBlank() }
             )
             val result = repository.submitEvaluation(evaluationId, request)

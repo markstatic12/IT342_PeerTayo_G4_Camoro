@@ -71,10 +71,25 @@ public class NotificationService {
                 title = "Incomplete Evaluation Form";
                 buttonPath = "/forms-created";
             }
+            case FORM_CREATED -> {
+                subject = "[PeerTayo] Evaluation Form Created";
+                title = "Evaluation Form Ready";
+                buttonPath = "/forms-created";
+            }
+            case SUBMISSION_RECEIVED -> {
+                subject = "[PeerTayo] New Evaluation Submission";
+                title = "Submission Received";
+                buttonPath = "/forms-created";
+            }
             case RESULTS_PUBLISHED -> {
                 subject = "[PeerTayo] Your Performance Results are Now Live";
                 title = "Results Published";
                 buttonPath = "/my-results";
+            }
+            case SYSTEM -> {
+                subject = "[PeerTayo] System Announcement";
+                title = "System Announcement";
+                buttonPath = "/";
             }
             case WELCOME -> {
                 subject = "Welcome to PeerTayo!";
