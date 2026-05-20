@@ -436,7 +436,7 @@ export default function MyResultsPage() {
                         {selected.comments?.length ? (
                           <div className="comment-card" style={{ borderLeftColor: barColor(selected.colorKey) }}>
                             <div className="comment-text">&quot;{selected.comments[0].comment}&quot;</div>
-                            <div className="comment-meta">Anonymous · {formatDate(selected.comments[0].submittedAt)}</div>
+                            <div className="comment-meta">{selected.comments[0].evaluatorName ?? 'Anonymous'} · {formatDate(selected.comments[0].submittedAt)}</div>
                           </div>
                         ) : (
                           <div className="no-comment">No comments were provided for this evaluation.</div>
@@ -500,7 +500,7 @@ export default function MyResultsPage() {
                     {selected.comments?.length ? (
                       <>
                         <div className="mc-comment-text">&quot;{selected.comments[0].comment}&quot;</div>
-                        <div style={{ fontSize: '9.5px', color: 'var(--dim)', marginTop: 6 }}>Anonymous · {formatDate(selected.comments[0].submittedAt)}</div>
+                        <div style={{ fontSize: '9.5px', color: 'var(--dim)', marginTop: 6 }}>{selected.comments[0].evaluatorName ?? 'Anonymous'} · {formatDate(selected.comments[0].submittedAt)}</div>
                       </>
                     ) : (
                       <div className="mc-comment-none">No comments were provided for this evaluation.</div>
