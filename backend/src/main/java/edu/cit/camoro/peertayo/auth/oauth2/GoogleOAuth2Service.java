@@ -70,7 +70,22 @@ public class GoogleOAuth2Service {
             throw new IllegalArgumentException("Email not found in Google attributes");
         }
 
-        User user = userRepository.findByEmail(email).orElseGet(() -> {
+        User user = userRepository.findByEmail(email).map(existing -> {
+            boolean changed = false;
+            if (!"GOOGLE".equalsIgnoreCase(existing.getProvider())) {
+                existing.setProvider("GOOGLE");
+                changed = true;
+            }
+            if ((existing.getFirstName() == null || existing.getFirstName().isBlank()) && firstName != null) {
+                existing.setFirstName(firstName);
+                changed = true;
+            }
+            if ((existing.getLastName() == null || existing.getLastName().isBlank()) && lastName != null) {
+                existing.setLastName(lastName);
+                changed = true;
+            }
+            return changed ? userRepository.save(existing) : existing;
+        }).orElseGet(() -> {
             Role respondentRole = roleRepository.findByName(ERole.RESPONDENT)
                     .orElseGet(() -> roleRepository.save(new Role(null, ERole.RESPONDENT)));
 

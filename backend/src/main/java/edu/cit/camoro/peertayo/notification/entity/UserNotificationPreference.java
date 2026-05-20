@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 /**
- * Stores per-user in-app notification preferences.
+ * Stores per-user in-app and email notification preferences.
  * One row per user — all types default to enabled (true).
  */
 @Entity
@@ -59,8 +59,9 @@ public class UserNotificationPreference {
             case FORM_CREATED         -> formCreated;
             case SUBMISSION_RECEIVED  -> submissionReceived;
             case SYSTEM               -> systemAnnouncements;
-            case ZERO_SUBMISSIONS     -> true; // Always enabled for now
-            case DEADLINE_EXTENDED    -> true; // Always enabled for now
+            case ZERO_SUBMISSIONS     -> deadlineReminder;
+            case DEADLINE_EXTENDED    -> deadlineReminder;
+            case WELCOME              -> true;
             default -> true;
         };
     }
