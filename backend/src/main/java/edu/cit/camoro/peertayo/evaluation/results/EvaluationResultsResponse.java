@@ -9,5 +9,7 @@ import java.util.List;
 @Builder
 public class EvaluationResultsResponse {
     private Long evaluationId;
+    private String evaluationMode;
+    private boolean evaluatorIdentitiesVisible;
     private List<EvaluateeResultResponse> evaluatees;
 }

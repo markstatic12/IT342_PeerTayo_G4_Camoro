@@ -15,6 +15,7 @@ import java.util.List;
 public class EvaluatorSubmissionResponse {
     private Long evaluatorId;
     private String evaluatorName;
+    private boolean evaluatorIdentityVisible;
     private Double overallAverage;
     private boolean submitted;
     private LocalDateTime submittedAt;

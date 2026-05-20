@@ -10,8 +10,12 @@ import java.util.List;
 public class EvaluateeSubmissionsResponse {
     private Long evaluateeId;
     private String evaluateeName;
+    private String evaluationMode;
+    private boolean evaluatorIdentitiesVisible;
     private Integer submittedCount;
     private Integer totalCount;
     private Double overallAverage;
+    private List<CriterionAverageResponse> criteriaAverages;
+    private List<EvaluationCommentResponse> comments;
     private List<EvaluatorSubmissionResponse> evaluators;
 }
