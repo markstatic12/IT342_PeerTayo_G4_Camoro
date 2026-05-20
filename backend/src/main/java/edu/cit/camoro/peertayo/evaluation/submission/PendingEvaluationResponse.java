@@ -13,6 +13,8 @@ public class PendingEvaluationResponse {
     private String title;
     private LocalDateTime deadline;
     private String evaluateeName;
+    private Long evaluateeId;
     private String creatorName;
+    private String evaluationMode;
     private boolean archived;
 }

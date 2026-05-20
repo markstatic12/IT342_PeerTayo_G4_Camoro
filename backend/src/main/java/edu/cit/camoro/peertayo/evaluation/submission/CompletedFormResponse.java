@@ -12,6 +12,7 @@ public class CompletedFormResponse {
     private Long evaluationId;
     private String title;
     private String creatorName;
+    private String evaluationMode;
     private LocalDateTime submittedAt;
     private Integer totalEvaluatees;
     private boolean archived;
