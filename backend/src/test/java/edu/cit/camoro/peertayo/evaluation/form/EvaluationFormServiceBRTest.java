@@ -5,9 +5,8 @@ import edu.cit.camoro.peertayo.auth.repository.UserRepository;
 import edu.cit.camoro.peertayo.auth.repository.RoleRepository;
 import edu.cit.camoro.peertayo.evaluation.repository.EvaluationAssignmentRepository;
 import edu.cit.camoro.peertayo.evaluation.repository.EvaluationFormRepository;
+import edu.cit.camoro.peertayo.evaluation.entity.EvaluationMode;
 import edu.cit.camoro.peertayo.notification.shared.NotificationService;
-import edu.cit.camoro.peertayo.shared.mail.MailService;
-import edu.cit.camoro.peertayo.shared.exception.BusinessRuleException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +29,6 @@ class EvaluationFormServiceBRTest {
     @Mock private UserRepository userRepository;
     @Mock private RoleRepository roleRepository;
     @Mock private NotificationService notificationService;
-    @Mock private MailService mailService;
 
     @InjectMocks
     private EvaluationFormService evaluationFormService;
@@ -46,12 +44,13 @@ class EvaluationFormServiceBRTest {
     }
 
     @Test
-    void create_ShouldSkipSelfEvaluation_WhenOverlapExists() {
+    void create_ShouldRejectEvaluation_WhenOnlySelfAssignmentsExist() {
         // Given
         CreateEvaluationRequest request = new CreateEvaluationRequest();
         request.setTitle("Test");
         request.setDescription("Desc");
         request.setDeadline(java.time.LocalDateTime.parse("2026-12-31T23:59"));
+        request.setEvaluationMode(EvaluationMode.ANONYMOUS);
         request.setEvaluatorIds(List.of(1L));
         request.setEvaluateeIds(List.of(1L));
 
@@ -66,8 +65,9 @@ class EvaluationFormServiceBRTest {
         when(evaluationFormRepository.save(org.mockito.ArgumentMatchers.any())).thenReturn(dummyForm);
 
         // When/Then
-        // It should NOT throw BusinessRuleException, it should silently skip
-        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> 
+        org.junit.jupiter.api.Assertions.assertThrows(
+            edu.cit.camoro.peertayo.shared.exception.BusinessRuleException.class,
+            () ->
             evaluationFormService.create(request, "creator@example.com")
         );
     }

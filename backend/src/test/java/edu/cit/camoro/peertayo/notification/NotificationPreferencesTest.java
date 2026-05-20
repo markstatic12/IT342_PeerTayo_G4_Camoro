@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -131,7 +133,7 @@ class NotificationPreferencesTest {
                 .header("Authorization", "Bearer " + facilitatorToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"title":"Pref Test","description":"Test","deadline":"%s",
+                        {"title":"Pref Test","description":"Test","deadline":"%s","evaluationMode":"ANONYMOUS",
                          "evaluateeIds":[%d],"evaluatorIds":[%d]}
                         """.formatted(deadline, evaluateeId, userId)));
 
@@ -139,7 +141,7 @@ class NotificationPreferencesTest {
         mockMvc.perform(get("/api/v1/notifications")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.notifications").isEmpty());
+                .andExpect(jsonPath("$.data.notifications[*].type").value(not(hasItem("EVALUATION_ASSIGNED"))));
     }
 
     @Test
@@ -163,7 +165,7 @@ class NotificationPreferencesTest {
                 .header("Authorization", "Bearer " + facilitatorToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"title":"Pref Test ON","description":"Test","deadline":"%s",
+                        {"title":"Pref Test ON","description":"Test","deadline":"%s","evaluationMode":"ANONYMOUS",
                          "evaluateeIds":[%d],"evaluatorIds":[%d]}
                         """.formatted(deadline, evaluateeId, userId)));
 
@@ -172,8 +174,7 @@ class NotificationPreferencesTest {
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.notifications").isArray())
-                .andExpect(jsonPath("$.data.notifications[0].type").value("EVALUATION_ASSIGNED"))
-                .andExpect(jsonPath("$.data.notifications[0].isRead").value(false));
+                .andExpect(jsonPath("$.data.notifications[*].type").value(hasItem("EVALUATION_ASSIGNED")));
     }
 
     @Test

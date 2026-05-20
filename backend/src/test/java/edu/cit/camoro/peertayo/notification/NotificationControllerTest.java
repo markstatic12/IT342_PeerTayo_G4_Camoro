@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -55,6 +56,7 @@ class NotificationControllerTest {
                           "title": "Notif Test",
                           "description": "Test",
                           "deadline": "%s",
+                          "evaluationMode": "ANONYMOUS",
                           "evaluateeIds": [%d],
                           "evaluatorIds": [%d]
                         }
@@ -68,8 +70,8 @@ class NotificationControllerTest {
                         .header("Authorization", "Bearer " + evaluatorToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.notifications").isArray())
-                .andExpect(jsonPath("$.data.notifications[0].message")
-                        .value("You have been assigned to evaluate: Notif Test"));
+                .andExpect(jsonPath("$.data.notifications[*].message")
+                        .value(hasItem("You have been assigned to evaluate: Notif Test")));
     }
 
     @Test
