@@ -32,6 +32,13 @@ class EvaluationSummaryFragment : Fragment() {
         viewModel.deadline.observe(viewLifecycleOwner) {
             binding.tvSummaryDeadline.text = "Deadline: ${it.ifBlank { "Not set" }}"
         }
+        viewModel.evaluationMode.observe(viewLifecycleOwner) {
+            binding.tvSummaryMode.text = if (it == "IDENTIFIED") {
+                "Mode: Identified Evaluation"
+            } else {
+                "Mode: Anonymous Peer Evaluation"
+            }
+        }
         viewModel.evaluators.observe(viewLifecycleOwner) {
             binding.tvEvaluatorCount.text = it.size.toString()
         }

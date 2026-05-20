@@ -97,6 +97,20 @@
                     android:layout_marginTop="4dp" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/tvIdentifiedWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="This evaluation is identified. Your responses, ratings, and comments may be visible to the evaluation creator or authorized instructor."
+                android:textColor="@color/orange_warning"
+                android:textSize="12sp"
+                android:lineSpacingExtra="3dp"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:background="@drawable/bg_glass_card"
+                android:padding="12dp"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone" />
+
             <!-- Rating Criteria Container (dynamically populated) -->
             <LinearLayout
                 android:id="@+id/criteriaContainer"

@@ -115,5 +115,45 @@
                 app:tint="@color/text_muted" />
         </FrameLayout>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="EVALUATION VISIBILITY"
+            android:textColor="@color/text_muted"
+            android:textSize="11sp"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:layout_marginTop="20dp" />
+
+        <RadioGroup
+            android:id="@+id/rgEvaluationMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="8dp">
+
+            <RadioButton
+                android:id="@+id/rbAnonymous"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Anonymous Peer Evaluation\nFeedback remains anonymous, but submission completion is tracked."
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:buttonTint="@color/cyan_primary"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:paddingVertical="8dp"
+                android:checked="true" />
+
+            <RadioButton
+                android:id="@+id/rbIdentified"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Identified Evaluation\nResponses are attributable to participants."
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:buttonTint="@color/cyan_primary"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:paddingVertical="8dp" />
+        </RadioGroup>
+
     </LinearLayout>
 </ScrollView>

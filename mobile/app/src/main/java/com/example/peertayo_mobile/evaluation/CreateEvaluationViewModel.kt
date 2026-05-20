@@ -12,6 +12,7 @@ class CreateEvaluationViewModel : ViewModel() {
     val title = MutableLiveData<String>("")
     val description = MutableLiveData<String>("")
     val deadline = MutableLiveData<String>("")
+    val evaluationMode = MutableLiveData<String>("ANONYMOUS")
 
     // Step 2: Participants
     private val _evaluators = MutableLiveData<List<UserResponse>>(emptyList())
@@ -50,7 +51,7 @@ class CreateEvaluationViewModel : ViewModel() {
 
     fun isValidStep(step: Int): Boolean {
         return when (step) {
-            0 -> !title.value.isNullOrBlank() && !deadline.value.isNullOrBlank()
+            0 -> !title.value.isNullOrBlank() && !deadline.value.isNullOrBlank() && !evaluationMode.value.isNullOrBlank()
             1 -> true // Criteria Overview is read-only
             2 -> !evaluators.value.isNullOrEmpty() && !evaluatees.value.isNullOrEmpty()
             else -> true

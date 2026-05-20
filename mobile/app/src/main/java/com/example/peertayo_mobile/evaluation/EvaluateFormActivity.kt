@@ -23,6 +23,7 @@ class EvaluateFormActivity : AppCompatActivity() {
     private var evalTitle: String = ""
     private var evaluateeName: String = ""
     private var deadline: String = ""
+    private var evaluationMode: String = "ANONYMOUS"
 
     // Default criteria when none are provided by the API
     private val defaultCriteria = listOf(
@@ -50,6 +51,7 @@ class EvaluateFormActivity : AppCompatActivity() {
         evalTitle = intent.getStringExtra("EVAL_TITLE") ?: "Evaluation"
         evaluateeName = intent.getStringExtra("EVALUATEE_NAME") ?: ""
         deadline = intent.getStringExtra("DEADLINE") ?: ""
+        evaluationMode = intent.getStringExtra("EVALUATION_MODE") ?: "ANONYMOUS"
 
         setupViewModel()
         setupHeader()
@@ -72,6 +74,8 @@ class EvaluateFormActivity : AppCompatActivity() {
         binding.tvEvalTitle.text = evalTitle
         binding.tvEvaluatee.text = "Evaluating: $evaluateeName"
         binding.tvDeadline.text = if (deadline.isNotEmpty()) "Due: $deadline" else ""
+        binding.tvIdentifiedWarning.visibility =
+            if (evaluationMode == "IDENTIFIED") View.VISIBLE else View.GONE
     }
 
     private fun setupCriteria() {
