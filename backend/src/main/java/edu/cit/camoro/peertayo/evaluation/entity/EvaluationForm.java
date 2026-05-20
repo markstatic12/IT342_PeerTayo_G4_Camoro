@@ -32,6 +32,11 @@ public class EvaluationForm {
     @Column(nullable = false, length = 30)
     private String status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "evaluation_mode", nullable = false, length = 20)
+    @Builder.Default
+    private EvaluationMode evaluationMode = EvaluationMode.ANONYMOUS;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;

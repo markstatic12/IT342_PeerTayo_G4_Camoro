@@ -14,6 +14,7 @@ public class CreatedEvaluationListItemResponse {
     private LocalDateTime createdAt;
     private String submissionProgress;
     private String status;
+    private String evaluationMode;
     private String description;
     private long submissionCount;
     private boolean permanentlyClosed;
