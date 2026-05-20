@@ -407,6 +407,7 @@ export default function CreateEvaluationPage() {
         })()
       : '',
     description: editEvaluation?.description ?? '',
+    evaluationMode: editEvaluation?.evaluationMode ?? 'ANONYMOUS',
   });
   const [errors, setErrors] = useState({});
   const [exitModal, setExitModal] = useState({ open: false, path: '' });
@@ -426,7 +427,7 @@ export default function CreateEvaluationPage() {
 
   /* dirty = user has entered anything */
   const isDirty = !!(form.title || form.deadline || form.description ||
-    evaluatorIds.length > 0 || evaluateeIds.length > 0);
+    form.evaluationMode !== 'ANONYMOUS' || evaluatorIds.length > 0 || evaluateeIds.length > 0);
 
   /* Register/clear the global navigation guard based on dirty state */
   useEffect(() => {
@@ -501,6 +502,7 @@ export default function CreateEvaluationPage() {
             ...p,
             title: ev?.title ?? p.title,
             description: ev?.description ?? p.description,
+            evaluationMode: ev?.evaluationMode ?? p.evaluationMode ?? 'ANONYMOUS',
             deadline: ev?.deadline ? (() => {
               const d = new Date(ev.deadline);
               const pad = (n) => String(n).padStart(2, '0');
@@ -536,6 +538,7 @@ export default function CreateEvaluationPage() {
     if (!form.title.trim())       errs.title       = 'Evaluation title is required.';
     if (!form.description.trim()) errs.description = 'Description is required.';
     if (!form.deadline)           errs.deadline    = 'Please select a deadline date and time.';
+    if (!form.evaluationMode)     errs.evaluationMode = 'Choose an evaluation visibility mode.';
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     setErrors({});
     setTab(2);
@@ -554,6 +557,7 @@ export default function CreateEvaluationPage() {
           title: form.title,
           description: form.description,
           deadline: form.deadline,
+          evaluationMode: form.evaluationMode,
           evaluatorIds,
           evaluateeIds,
         });
@@ -562,6 +566,7 @@ export default function CreateEvaluationPage() {
           title: form.title,
           description: form.description,
           deadline: form.deadline,
+          evaluationMode: form.evaluationMode,
           evaluatorIds,
           evaluateeIds,
         });
@@ -581,7 +586,7 @@ export default function CreateEvaluationPage() {
     }
   };
 
-  const tab1HasError = !!(errors.title || errors.description || errors.deadline);
+  const tab1HasError = !!(errors.title || errors.description || errors.deadline || errors.evaluationMode);
   const tab2HasError = !!(errors.evaluators || errors.evaluatees);
 
   /* ── Success screen ── */
@@ -678,6 +683,41 @@ export default function CreateEvaluationPage() {
                       onChange={updateField('description')}
                     />
                     {errors.description && <div className="field-error">{errors.description}</div>}
+                  </div>
+
+                  <div className="ce-field">
+                    <label className="ce-label">Evaluation Visibility <span className="req">*</span></label>
+                    <div className={`ce-mode-grid${errors.evaluationMode ? ' ce-mode-grid--error' : ''}`}>
+                      {[
+                        {
+                          value: 'ANONYMOUS',
+                          title: 'Anonymous Peer Evaluation',
+                          desc: 'Feedback remains anonymous, but submission completion is tracked.',
+                        },
+                        {
+                          value: 'IDENTIFIED',
+                          title: 'Identified Evaluation',
+                          desc: 'Responses are attributable to participants.',
+                        },
+                      ].map((mode) => (
+                        <button
+                          key={mode.value}
+                          type="button"
+                          className={`ce-mode-option${form.evaluationMode === mode.value ? ' ce-mode-option--selected' : ''}`}
+                          onClick={() => {
+                            setForm((p) => ({ ...p, evaluationMode: mode.value }));
+                            setErrors((p) => ({ ...p, evaluationMode: '' }));
+                          }}
+                        >
+                          <span className="ce-mode-radio" />
+                          <span>
+                            <span className="ce-mode-title">{mode.title}</span>
+                            <span className="ce-mode-desc">{mode.desc}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    {errors.evaluationMode && <div className="field-error">{errors.evaluationMode}</div>}
                   </div>
                 </div>
 

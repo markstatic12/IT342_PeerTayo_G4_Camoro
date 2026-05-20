@@ -1173,3 +1173,85 @@
   max-width: 320px;
   line-height: 1.6;
 }
+
+.ce-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ce-mode-option {
+  min-height: 92px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: #111827;
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.ce-mode-option:hover {
+  border-color: rgba(59,130,246,0.3);
+  background: #141d2f;
+}
+
+.ce-mode-option--selected {
+  border-color: rgba(59,130,246,0.65);
+  background: rgba(59,130,246,0.12);
+  box-shadow: 0 0 0 1px rgba(59,130,246,0.14);
+}
+
+.ce-mode-radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #64748b;
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+}
+
+.ce-mode-option--selected .ce-mode-radio {
+  border-color: #60a5fa;
+}
+
+.ce-mode-option--selected .ce-mode-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #60a5fa;
+}
+
+.ce-mode-title,
+.ce-mode-desc {
+  display: block;
+}
+
+.ce-mode-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.ce-mode-desc {
+  font-size: 10.5px;
+  color: #94a3b8;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+.ce-mode-grid--error .ce-mode-option {
+  border-color: rgba(239,68,68,0.55);
+}
+
+@media (max-width: 720px) {
+  .ce-mode-grid { grid-template-columns: 1fr; }
+}
