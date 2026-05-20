@@ -27,13 +27,38 @@ interface EvaluationApi {
     @GET("evaluations/completed")
     suspend fun getCompletedForms(
         @Query("archived") archived: Boolean? = null
-    ): Response<ApiResponse<CompletedFormsResponse>>
+    ): Response<ApiResponse<CompletedFormsEnvelope>>
 
     // ── My Results ───────────────────────────────────────────────────
+    @POST("evaluations/completed/{evaluationId}/archive")
+    suspend fun archiveCompletedForm(
+        @Path("evaluationId") evaluationId: Long
+    ): Response<ApiResponse<Any>>
+
+    @POST("evaluations/completed/{evaluationId}/unarchive")
+    suspend fun unarchiveCompletedForm(
+        @Path("evaluationId") evaluationId: Long
+    ): Response<ApiResponse<Any>>
+
+    @DELETE("evaluations/completed/{evaluationId}")
+    suspend fun deleteCompletedForm(
+        @Path("evaluationId") evaluationId: Long
+    ): Response<ApiResponse<Any>>
+
     @GET("evaluations/my-results")
     suspend fun getMyResults(
         @Query("archived") archived: Boolean = false
     ): Response<ApiResponse<MyResultsResponse>>
+
+    @POST("evaluations/my-results/{evaluationId}/archive")
+    suspend fun archiveMyResult(
+        @Path("evaluationId") evaluationId: Long
+    ): Response<ApiResponse<Any>>
+
+    @POST("evaluations/my-results/{evaluationId}/unarchive")
+    suspend fun unarchiveMyResult(
+        @Path("evaluationId") evaluationId: Long
+    ): Response<ApiResponse<Any>>
 
     // ── Created Evaluations (Facilitator) ────────────────────────────
     @GET("evaluations/{id}/results")

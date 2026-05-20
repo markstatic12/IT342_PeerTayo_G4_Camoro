@@ -30,12 +30,33 @@ class EvaluationRepository(private val api: EvaluationApi) {
         }
     }
 
-    suspend fun getCompletedForms(): Result<List<CompletedForm>> = runCatching {
+    suspend fun getCompletedForms(): Result<CompletedFormsResponse> = runCatching {
         val response = api.getCompletedForms()
         if (response.isSuccessful) {
-            response.body()?.data?.completed ?: emptyList()
+            response.body()?.data?.completed ?: CompletedFormsResponse(forms = emptyList())
         } else {
             throw Exception("Failed to load completed forms")
+        }
+    }
+
+    suspend fun archiveCompletedForm(evaluationId: Long): Result<Unit> = runCatching {
+        val response = api.archiveCompletedForm(evaluationId)
+        if (!response.isSuccessful) {
+            throw Exception(parseError(response.errorBody()) ?: "Failed to archive completed form")
+        }
+    }
+
+    suspend fun unarchiveCompletedForm(evaluationId: Long): Result<Unit> = runCatching {
+        val response = api.unarchiveCompletedForm(evaluationId)
+        if (!response.isSuccessful) {
+            throw Exception(parseError(response.errorBody()) ?: "Failed to unarchive completed form")
+        }
+    }
+
+    suspend fun deleteCompletedForm(evaluationId: Long): Result<Unit> = runCatching {
+        val response = api.deleteCompletedForm(evaluationId)
+        if (!response.isSuccessful) {
+            throw Exception(parseError(response.errorBody()) ?: "Failed to delete completed form")
         }
     }
 
@@ -45,6 +66,20 @@ class EvaluationRepository(private val api: EvaluationApi) {
             response.body()?.data?.results
         } else {
             throw Exception("Failed to load results")
+        }
+    }
+
+    suspend fun archiveMyResult(evaluationId: Long): Result<Unit> = runCatching {
+        val response = api.archiveMyResult(evaluationId)
+        if (!response.isSuccessful) {
+            throw Exception(parseError(response.errorBody()) ?: "Failed to archive result")
+        }
+    }
+
+    suspend fun unarchiveMyResult(evaluationId: Long): Result<Unit> = runCatching {
+        val response = api.unarchiveMyResult(evaluationId)
+        if (!response.isSuccessful) {
+            throw Exception(parseError(response.errorBody()) ?: "Failed to unarchive result")
         }
     }
 
