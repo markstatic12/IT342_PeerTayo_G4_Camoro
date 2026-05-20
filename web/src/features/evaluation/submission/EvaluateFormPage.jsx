@@ -123,6 +123,8 @@ export default function EvaluateFormPage() {
   const formTitle     = form?.title ?? '—';
   const formDue       = form?.due ?? form?.deadline ?? '—';
   const formDaysLeft  = form?.daysLeft ?? null;
+  const evaluationMode = form?.evaluationMode ?? 'ANONYMOUS';
+  const isIdentified = evaluationMode === 'IDENTIFIED';
   const urgent        = form?.urgent || (formDaysLeft !== null && formDaysLeft <= 3);
 
   const handleRate = useCallback((criteriaIdx, value) => {
@@ -233,6 +235,13 @@ export default function EvaluateFormPage() {
       </div>
 
       {/* ── Scale legend ── */}
+      {isIdentified && (
+        <div className="identified-warning">
+          <SvgAlert />
+          <span>This evaluation is identified. Your responses, ratings, and comments may be visible to the evaluation creator or authorized instructor.</span>
+        </div>
+      )}
+
       <div className="scale-strip">
         {SCALE.map((s) => (
           <div className="scale-item" key={s.n}>
