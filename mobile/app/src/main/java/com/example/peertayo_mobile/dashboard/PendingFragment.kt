@@ -53,12 +53,17 @@ class PendingFragment : Fragment() {
     private fun setupRecyclerView() {
         // PendingAdapter now receives PendingForm and launches evaluate for a specific evaluatee
         adapter = PendingAdapter { form, evaluatee ->
+            // Build the queue starting at the tapped evaluatee, continuing with the rest
+            val startIndex = form.evaluatees.indexOfFirst { it.assignmentId == evaluatee.assignmentId }
+                .coerceAtLeast(0)
+            val orderedEvaluatees = form.evaluatees.drop(startIndex) + form.evaluatees.take(startIndex)
             val intent = Intent(requireContext(), EvaluateFormActivity::class.java).apply {
-                putExtra("EVAL_ID", evaluatee.assignmentId)
                 putExtra("EVAL_TITLE", form.title)
-                putExtra("EVALUATEE_NAME", evaluatee.name)
                 putExtra("DEADLINE", form.deadline ?: "")
                 putExtra("EVALUATION_MODE", form.evaluationMode)
+                putExtra("EVALUATEE_IDS", orderedEvaluatees.map { it.assignmentId }.toLongArray())
+                putStringArrayListExtra("EVALUATEE_NAMES", ArrayList(orderedEvaluatees.map { it.name }))
+                putExtra("EVALUATEE_START_INDEX", 0)
             }
             startActivity(intent)
         }
