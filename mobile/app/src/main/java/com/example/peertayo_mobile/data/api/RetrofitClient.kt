@@ -8,6 +8,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
     // 10.0.2.2 is for Android Emulator. Use your PC's IP (192.168.1.50) for a physical phone.
@@ -92,6 +93,9 @@ object RetrofitClient {
             .addInterceptor(authInterceptor)
             .addInterceptor(logging)
             .authenticator(authenticator)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
 
