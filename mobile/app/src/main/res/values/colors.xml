@@ -98,4 +98,11 @@
     <color name="accent_orange">#F97316</color>
     <color name="blue_surface_dim">#0A3B82F6</color>
 
+    <!-- ── Rating Scale Colors (matches web EvaluateFormPage.css) ── -->
+    <color name="rating_1">#EF4444</color>
+    <color name="rating_2">#F97316</color>
+    <color name="rating_3">#EAB308</color>
+    <color name="rating_4">#10B981</color>
+    <color name="rating_5">#3B82F6</color>
+
 </resources>
