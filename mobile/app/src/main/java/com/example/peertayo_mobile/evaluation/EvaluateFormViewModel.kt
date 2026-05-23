@@ -45,6 +45,12 @@ class EvaluateFormViewModel(private val repository: EvaluationRepository) : View
 
     fun isComplete(): Boolean = _ratings.size >= totalCriteria && totalCriteria > 0
 
+    fun reset() {
+        _ratings.clear()
+        _answeredCount.value = 0
+        _submitState.value = EvalFormState.Idle
+    }
+
     fun submit(evaluationId: Long, comment: String?) {
         if (!isComplete()) return
 
