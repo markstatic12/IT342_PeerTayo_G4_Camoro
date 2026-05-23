@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   archivePendingEvaluation,
   getSubmittedSummary,
@@ -254,14 +254,14 @@ function DetailPanel({ form, onStartEvaluate }) {
         <span className="detail-footer-note">
           Evaluations are independent — submit in any order.
         </span>
-        {/* Start with first pending evaluatee */}
+        {/* Start from first pending evaluatee — queue continues through all remaining */}
         {evaluatees.filter((e) => !e.done).length > 0 && (
           <button
             className="btn btn-primary"
             disabled={dl <= 0}
             onClick={() => onStartEvaluate(form, evaluatees.find((e) => !e.done))}
           >
-            {dl <= 0 ? 'Deadline Passed' : 'Start Next'} <SvgChevRight />
+            {dl <= 0 ? 'Deadline Passed' : `Evaluate All (${evaluatees.filter((e) => !e.done).length})`} <SvgChevRight />
           </button>
         )}
       </div>
@@ -272,6 +272,7 @@ function DetailPanel({ form, onStartEvaluate }) {
 /* ─── Main Page ───────────────────────────────────────────── */
 export default function PendingEvaluationsPage() {
   const navigate = useNavigate();
+  const { key: locationKey } = useLocation();
   // Raw flat list from API, grouped into forms
   const [rawList, setRawList]     = useState([]);
   const [loading, setLoading]     = useState(true);
@@ -307,7 +308,7 @@ export default function PendingEvaluationsPage() {
       if (mounted) setLoading(false);
     })();
     return () => { mounted = false; };
-  }, [refreshPending]);
+  }, [refreshPending, locationKey]);
 
   // Group flat API list into forms with evaluatees arrays
   const forms = useMemo(() => groupByForm(rawList), [rawList]);
@@ -375,7 +376,19 @@ export default function PendingEvaluationsPage() {
   }, []);
 
   const handleStartEvaluate = useCallback((form, ev) => {
-    navigate('/evaluate', { state: { form, evaluatee: ev } });
+    // Build queue starting at the clicked evaluatee, continuing with the rest
+    const startIdx = form.evaluatees.findIndex((e) => e.assignmentId === ev.assignmentId);
+    const orderedQueue = startIdx > 0
+      ? [...form.evaluatees.slice(startIdx), ...form.evaluatees.slice(0, startIdx)]
+      : form.evaluatees;
+    navigate('/evaluate', {
+      state: {
+        form,
+        evaluatees: orderedQueue,
+        startIndex: 0,
+        evaluatee: ev, // kept for backward compat
+      },
+    });
   }, [navigate]);
 
   

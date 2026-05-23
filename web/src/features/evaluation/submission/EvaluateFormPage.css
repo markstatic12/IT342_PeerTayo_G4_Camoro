@@ -652,42 +652,264 @@
   padding: 4px 18px 6px;
 }
 
-/* ── Success state ── */
-.efv-success {
-  flex: 1;
+/* ═══════════════════════════════════════════════════════════════
+   SUCCESS SCREEN — animated queue-aware completion screen
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Keyframes ── */
+@keyframes efv-icon-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  65%  { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+@keyframes efv-ring-expand {
+  0%   { transform: scale(1);   opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0;    }
+}
+@keyframes efv-check-draw {
+  from { stroke-dashoffset: 60; }
+  to   { stroke-dashoffset: 0;  }
+}
+@keyframes efv-conf-fly {
+  0%   { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity: 1; }
+  80%  { opacity: 0.7; }
+  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(0.15); opacity: 0; }
+}
+@keyframes efv-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes efv-sc-prog-grow {
+  from { width: 0; }
+  to   { width: var(--target-w); }
+}
+@keyframes efv-glow-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1);    }
+  50%       { opacity: 0.6;  transform: scale(1.12); }
+}
+
+/* ── Screen shell ── */
+.efv-success-screen {
+  background: var(--efv-shell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ── Confetti container (fixed so it sits above everything) ── */
+.efv-conf-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+.efv-conf {
+  position: absolute;
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 2px;
+  background: var(--color);
+  opacity: 0;
+  animation: efv-conf-fly 0.9s ease-out forwards;
+  animation-delay: var(--delay);
+}
+
+/* ── Content card ── */
+.efv-success-content {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 48px 32px;
+  gap: 22px;
+  max-width: 400px;
+  width: 100%;
+  padding: 52px 32px;
+  text-align: center;
 }
 
-.efv-success-icon {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  background: var(--efv-green-dim);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: var(--efv-green);
+/* ── Ambient glow blob ── */
+.efv-sc-glow {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+  animation: efv-glow-pulse 2.5s ease-in-out infinite;
+}
+
+/* ── Icon wrapper ── */
+.efv-sc-icon-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
-.efv-success-icon svg { width: 34px; height: 34px; }
+.efv-sc-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  animation: efv-ring-expand 1s ease-out forwards;
+}
+.efv-sc-ring-2 { animation-delay: 0.28s; }
 
-.efv-success-title {
-  font-size: 22px;
+.efv-sc-circle {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--efv-green-dim);
+  border: 1.5px solid rgba(16, 185, 129, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: efv-icon-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.efv-sc-svg     { width: 52px; height: 52px; }
+.efv-sc-bg-circle {
+  fill: none;
+  stroke: rgba(16, 185, 129, 0.1);
+  stroke-width: 1;
+}
+.efv-sc-check {
+  fill: none;
+  stroke: var(--efv-green);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: efv-check-draw 0.38s ease-out 0.28s both;
+}
+
+/* ── "Done evaluating [Name]" block ── */
+.efv-sc-done-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: efv-fade-up 0.4s ease-out 0.2s both;
+}
+.efv-sc-done-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--efv-text2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.efv-sc-done-name {
+  font-size: 26px;
   font-weight: 800;
   color: var(--efv-text);
+  line-height: 1.2;
 }
 
-.efv-success-sub {
-  font-size: 14px;
+/* ── Progress dots ── */
+.efv-sc-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: efv-fade-up 0.4s ease-out 0.35s both;
+}
+.efv-sc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--efv-surface);
+  border: 1px solid var(--efv-border-dim);
+  transition: all 0.2s;
+}
+.efv-sc-dot-done {
+  background: var(--efv-green);
+  border-color: var(--efv-green);
+  width: 10px;
+  height: 10px;
+}
+.efv-sc-dot-next {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: var(--efv-blue);
+  width: 9px;
+  height: 9px;
+}
+
+/* ── "Proceed with X?" question ── */
+.efv-sc-question {
+  font-size: 18px;
+  font-weight: 600;
   color: var(--efv-text2);
-  text-align: center;
-  max-width: 360px;
-  line-height: 1.65;
+  margin: 0;
+  line-height: 1.5;
+  animation: efv-fade-up 0.4s ease-out 0.45s both;
+}
+.efv-sc-question strong {
+  color: var(--efv-text);
+  font-weight: 800;
+}
+.efv-sc-question-done {
+  color: var(--efv-green);
+  font-size: 16px;
+}
+
+/* ── Action buttons ── */
+.efv-sc-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  animation: efv-fade-up 0.4s ease-out 0.6s both;
+}
+.efv-sc-proceed-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.35);
+}
+.efv-sc-proceed-btn svg { width: 16px; height: 16px; }
+.efv-sc-actions .efv-btn-ghost {
+  font-size: 13px;
+  color: var(--efv-muted);
+  border-color: transparent;
+  background: transparent;
+}
+.efv-sc-actions .efv-btn-ghost:hover { color: var(--efv-text2); }
+.efv-sc-actions .efv-btn-primary:not(.efv-sc-proceed-btn) {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* ── Queue position badge in form header ── */
+.efv-queue-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  background: var(--efv-blue-dim);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--efv-blue-light);
+}
+.efv-breadcrumb-pos {
+  color: var(--efv-blue-light);
+  font-weight: 600;
 }
 
 /* ─────────────────────────────────────────────────────────────
