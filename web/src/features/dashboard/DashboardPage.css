@@ -40,6 +40,20 @@
 /* ══════════════════════════════════════════════════════════════════════
    GREETING BANNER
    ══════════════════════════════════════════════════════════════════════ */
+.dashboard-greeting-card {
+  background: linear-gradient(120deg, #0f172a 0%, #111d35 55%, #0f1f3d 100%);
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  min-height: 118px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 4px 24px rgba(59, 130, 246, 0.1);
+}
+
 .gh-banner {
   background: linear-gradient(120deg, #0f172a 0%, #111d35 55%, #0f1f3d 100%);
   border: 1px solid rgba(59, 130, 246, 0.18);
@@ -646,6 +660,7 @@
 
 @media (max-width: 780px) {
   .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-greeting-card { flex-direction: column; min-height: 0; }
   .gh-banner { flex-direction: column; min-height: 0; }
   .gh-left { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
   .ghc-right { align-items: stretch; }

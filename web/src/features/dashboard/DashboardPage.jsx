@@ -127,7 +127,7 @@ function GreetingBanner({
   const slide = activeSlide ?? slides[0];
 
   return (
-    <section className="gh-banner" aria-label="Dashboard greeting">
+    <section className="dashboard-greeting-card" aria-label="Dashboard greeting">
       <div className="gh-left">
         <div className="gh-hello">
           Hello, <span>{displayName}</span>
