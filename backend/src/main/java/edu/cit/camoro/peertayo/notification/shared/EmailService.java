@@ -21,7 +21,7 @@ public class EmailService {
     @Value("${spring.mail.username:noreply@peertayo.edu}")
     private String fromEmail;
 
-    @Value("${app.frontend.url:http://localhost:5173}")
+    @Value("${app.frontend.url}")
     private String frontendUrl;
 
     /**
@@ -94,7 +94,7 @@ public class EmailService {
                 "  </td></tr>" +
                 "</table>" +
                 "</body></html>",
-                title, content, frontendUrl, buttonPath, buttonText, frontendUrl
+                title, content, normalizedFrontendUrl(), buttonPath, buttonText, normalizedFrontendUrl()
             );
 
             helper.setText(htmlContent, true);
@@ -107,5 +107,9 @@ public class EmailService {
         } catch (Exception e) {
             log.error("Failed to send premium HTML email to {}", to, e);
         }
+    }
+
+    private String normalizedFrontendUrl() {
+        return frontendUrl.replaceAll("/+$", "");
     }
 }

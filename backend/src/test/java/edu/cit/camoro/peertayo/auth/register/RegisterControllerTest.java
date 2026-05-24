@@ -1,5 +1,6 @@
 package edu.cit.camoro.peertayo.auth.register;
 
+import edu.cit.camoro.peertayo.TestHelper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,27 @@ class RegisterControllerTest {
                 .andExpect(jsonPath("$.data.token").isNotEmpty())
                 .andExpect(jsonPath("$.data.user.email").value("juan@test.com"))
                 .andExpect(jsonPath("$.data.user.roles[0]").value("RESPONDENT"));
+    }
+
+    @Test
+    @DisplayName("POST /register - remains public even when browser sends a stale token")
+    void register_ignoresStaleAuthorizationHeader() throws Exception {
+        String token = TestHelper.registerAndGetToken(mockMvc, "stale@test.com", "pass123");
+        mockMvc.perform(post("/api/v1/auth/logout")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        var body = """
+                {"firstName":"Fresh","lastName":"User","email":"fresh@test.com","password":"pass123"}
+                """;
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.user.email").value("fresh@test.com"));
     }
 
     @Test

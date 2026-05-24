@@ -13,8 +13,7 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationSu
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 @RequiredArgsConstructor
@@ -30,17 +29,29 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
             Authentication authentication) throws IOException, ServletException {
         Object principal = authentication.getPrincipal();
         if (!(principal instanceof OAuth2User oAuth2User)) {
-            response.sendRedirect(frontendUrl + "/auth/callback?error=oauth2_principal_invalid");
+            response.sendRedirect(callbackUrl("error", "oauth2_principal_invalid"));
             return;
         }
 
         try {
             AuthResponse authResponse = googleOAuth2Service.authenticate(oAuth2User);
-            String encodedToken = URLEncoder.encode(authResponse.getToken(), StandardCharsets.UTF_8);
-            response.sendRedirect(frontendUrl + "/auth/callback?token=" + encodedToken);
+            response.sendRedirect(callbackUrl("token", authResponse.getToken()));
         } catch (IllegalArgumentException ex) {
-            String encodedMessage = URLEncoder.encode(ex.getMessage(), StandardCharsets.UTF_8);
-            response.sendRedirect(frontendUrl + "/auth/callback?error=" + encodedMessage);
+            response.sendRedirect(callbackUrl("error", ex.getMessage()));
         }
+    }
+
+    private String callbackUrl(String queryParam, String value) {
+        return UriComponentsBuilder
+                .fromUriString(normalizedFrontendUrl())
+                .path("/auth/callback")
+                .queryParam(queryParam, value)
+                .build()
+                .encode()
+                .toUriString();
+    }
+
+    private String normalizedFrontendUrl() {
+        return frontendUrl.replaceAll("/+$", "");
     }
 }
