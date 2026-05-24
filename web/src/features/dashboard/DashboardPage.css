@@ -47,6 +47,10 @@
   overflow: hidden;
   display: flex;
   align-items: stretch;
+  flex: 0 0 auto;
+  min-height: 118px;
+  position: relative;
+  z-index: 1;
   box-shadow: 0 4px 24px rgba(59, 130, 246, 0.1);
 }
 
@@ -642,7 +646,7 @@
 
 @media (max-width: 780px) {
   .stat-row { grid-template-columns: repeat(2, 1fr); }
-  .gh-banner { flex-direction: column; }
+  .gh-banner { flex-direction: column; min-height: 0; }
   .gh-left { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
   .ghc-right { align-items: stretch; }
 }

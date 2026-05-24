@@ -106,6 +106,71 @@ function formatDateLabel(date) {
   });
 }
 
+function getDashboardDisplayName(user) {
+  const firstName = user?.firstName?.trim();
+  if (firstName) return firstName;
+
+  const emailName = user?.email?.split('@')?.[0]?.trim();
+  return emailName || 'there';
+}
+
+function GreetingBanner({
+  displayName,
+  todayLabel,
+  pendingDue,
+  activeSlide,
+  slideIndex,
+  onSlideChange,
+  isFacilitator,
+  onCreateClick,
+}) {
+  const slide = activeSlide ?? slides[0];
+
+  return (
+    <section className="gh-banner" aria-label="Dashboard greeting">
+      <div className="gh-left">
+        <div className="gh-hello">
+          Hello, <span>{displayName}</span>
+        </div>
+        <div className="gh-date">{todayLabel}</div>
+        <div className="gh-alert">
+          <span className="gh-alert-dot" />
+          {pendingDue > 0
+            ? `${pendingDue} evaluation${pendingDue !== 1 ? 's' : ''} due in 2 days`
+            : 'No upcoming deadlines'}
+        </div>
+      </div>
+      <div className="gh-carousel">
+        <div className="ghc-content">
+          <div className="ghc-eye">{slide.eye}</div>
+          <div className="ghc-heading">{slide.heading}</div>
+          <div className="ghc-body">{slide.body}</div>
+        </div>
+        <div className="ghc-right">
+          <button
+            className="ghc-btn"
+            type="button"
+            onClick={onCreateClick}
+          >
+            {isFacilitator ? 'Create Evaluation' : 'Create Now'}
+          </button>
+          <div className="ghc-dots" aria-label="Greeting slides">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className={`cdot${idx === slideIndex ? ' active' : ''}`}
+                onClick={() => onSlideChange(idx)}
+                aria-label={`Show greeting slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ── Canvas line chart ────────────────────────────────────────────────── */
 function drawLineChart(canvas, criteriaData) {
   if (!canvas) return;
@@ -399,7 +464,8 @@ export default function DashboardPage() {
   /* ── Tag map for activity items ────────────────────────────────────── */
   const tagMap = { Done: 'done', New: 'new', Pending: 'pending', Updated: 'update', Assigned: 'update', Score: 'done', Closed: 'late' };
 
-  const activeSlide = slides[slideIndex];
+  const activeSlide = slides[slideIndex] ?? slides[0];
+  const displayName = getDashboardDisplayName(user);
 
   /* ── Recent Activity — built from what the user has DONE ────────────── */
   const activityItems = useMemo(() => {
@@ -475,47 +541,16 @@ export default function DashboardPage() {
         {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
         <div className="db-left">
 
-          {/* Greeting banner */}
-          <div className="gh-banner">
-            <div className="gh-left">
-              <div className="gh-hello">
-                Hello, <span>{user?.firstName ?? 'there'}</span> 👋
-              </div>
-              <div className="gh-date">{todayLabel}</div>
-              <div className="gh-alert">
-                <span className="gh-alert-dot" />
-                {pendingDue > 0
-                  ? `${pendingDue} evaluation${pendingDue !== 1 ? 's' : ''} due in 2 days`
-                  : 'No upcoming deadlines'}
-              </div>
-            </div>
-            <div className="gh-carousel">
-              <div className="ghc-content">
-                <div className="ghc-eye">{activeSlide.eye}</div>
-                <div className="ghc-heading">{activeSlide.heading}</div>
-                <div className="ghc-body">{activeSlide.body}</div>
-              </div>
-              <div className="ghc-right">
-                <button
-                  className="ghc-btn"
-                  type="button"
-                  onClick={() => isFacilitator ? navigate('/forms-created/new') : setShowUpgradeModal(true)}
-                >
-                  {isFacilitator ? 'Create Evaluation →' : 'Create Now →'}
-                </button>
-                <div className="ghc-dots">
-                  {slides.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      className={`cdot${idx === slideIndex ? ' active' : ''}`}
-                      onClick={() => setSlideIndex(idx)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <GreetingBanner
+            displayName={displayName}
+            todayLabel={todayLabel}
+            pendingDue={pendingDue}
+            activeSlide={activeSlide}
+            slideIndex={slideIndex}
+            onSlideChange={setSlideIndex}
+            isFacilitator={isFacilitator}
+            onCreateClick={() => isFacilitator ? navigate('/forms-created/new') : setShowUpgradeModal(true)}
+          />
 
           {/* Stat cards */}
           <div className="stat-row">
