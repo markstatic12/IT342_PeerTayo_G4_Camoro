@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(Get-ChildItem -Path \"c:\\\\KIRO\\\\PeerTayo\\\\IT342_PeerTayo_G4_Camoro\" -Recurse -Directory)",
+      "Bash(Select-Object -First 20 FullName)",
+      "Bash(git status *)",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
