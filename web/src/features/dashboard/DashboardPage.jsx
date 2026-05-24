@@ -309,6 +309,11 @@ export default function DashboardPage() {
   const [promoting, setPromoting] = useState(false);
   const [promoteError, setPromoteError] = useState('');
 
+  useEffect(() => {
+    document.querySelector('.app-layout__content')?.scrollTo({ top: 0, left: 0 });
+    window.scrollTo({ top: 0, left: 0 });
+  }, []);
+
   /* ── Derived chart data ─────────────────────────────────────────────── */
   const chartData = useMemo(() => {
     const averages = myResults?.questionAverages;
