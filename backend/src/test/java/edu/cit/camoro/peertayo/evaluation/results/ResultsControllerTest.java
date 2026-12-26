@@ -83,8 +83,8 @@ class ResultsControllerTest {
     }
 
     @Test
-    @DisplayName("GET /evaluations/my-results — returns scores after submission")
-    void getMyResults_afterSubmission() throws Exception {
+    @DisplayName("GET /evaluations/my-results — returns scores once the facilitator releases them")
+    void getMyResults_afterRelease() throws Exception {
         var submitBody = """
                 {
                   "responses": [
@@ -113,11 +113,25 @@ class ResultsControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(submitBody));
 
+        // BR-007: hidden until released, averages included
+        mockMvc.perform(get("/api/v1/evaluations/my-results")
+                        .header("Authorization", "Bearer " + evaluateeToken))
+                .andExpect(jsonPath("$.data.results.totalResponses").value(0))
+                .andExpect(jsonPath("$.data.results.evaluations").isEmpty())
+                .andExpect(jsonPath("$.data.results.waiting[0].title").value("Results Test Eval"))
+                .andExpect(jsonPath("$.data.results.waiting[0].createdById").isNumber());
+
+        mockMvc.perform(post("/api/v1/evaluations/" + evaluationId + "/release-results")
+                        .header("Authorization", "Bearer " + facilitatorToken))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/api/v1/evaluations/my-results")
                         .header("Authorization", "Bearer " + evaluateeToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.results.overallAverage").value(5.0))
-                .andExpect(jsonPath("$.data.results.totalResponses").value(1));
+                .andExpect(jsonPath("$.data.results.totalResponses").value(1))
+                .andExpect(jsonPath("$.data.results.evaluations[0].createdById").isNumber())
+                .andExpect(jsonPath("$.data.results.waiting").isEmpty());
     }
 
     @Test

@@ -206,7 +206,8 @@ public class EvaluationFormService {
                             .status(ev.getStatus()).submissionProgress(submitted + "/" + total)
                             .evaluationMode(modeName(ev))
                             .submissionCount(submitted)
-                            .permanentlyClosed(ev.isPermanentlyClosed()).build();
+                            .permanentlyClosed(ev.isPermanentlyClosed())
+                            .resultsReleased(ev.isResultsReleased()).build();
                 }).toList();
     }
 
@@ -227,6 +228,7 @@ public class EvaluationFormService {
             .submissionCount(submitted)
             .evaluationMode(modeName(ev))
             .permanentlyClosed(ev.isPermanentlyClosed())
+            .resultsReleased(ev.isResultsReleased())
             .build();
         }
 
@@ -236,6 +238,13 @@ public class EvaluationFormService {
         EvaluationForm ev = evaluationFormRepository.findByIdAndCreatedByAndDeletedAtIsNull(id, creator)
 
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluation not found"));
+
+        // BR-006: A form can't be archived while people still have to rate on it.
+        boolean archiving = "ARCHIVED".equalsIgnoreCase(request.getStatus()) && !"ARCHIVED".equalsIgnoreCase(ev.getStatus());
+        if (archiving && ev.acceptsRatings()
+                && evaluationAssignmentRepository.countByEvaluationAndSubmittedTrue(ev) < evaluationAssignmentRepository.countByEvaluation(ev)) {
+            throw new BusinessRuleException("BR-006", "This form is still being rated. You can archive it once everyone is done or the deadline passes.");
+        }
 
         ev.setTitle(request.getTitle().trim());
         ev.setDescription(request.getDescription().trim());
@@ -254,6 +263,7 @@ public class EvaluationFormService {
                 .id(saved.getId()).title(saved.getTitle()).deadline(saved.getDeadline())
                 .createdAt(saved.getCreatedAt()).description(saved.getDescription())
                 .status(saved.getStatus()).evaluationMode(modeName(saved))
+                .resultsReleased(saved.isResultsReleased())
                 .submissionProgress(submitted + "/" + total).build();
     }
 
@@ -311,6 +321,35 @@ public class EvaluationFormService {
         ev.setPermanentlyClosed(true);
         evaluationFormRepository.save(ev);
         log.info("BR-004: Permanently closed evaluation {} (zero submissions received)", id);
+    }
+
+    /** BR-007: shows everyone who was rated their results, and tells them once. */
+    @Transactional
+    public void releaseResults(Long id, String email) {
+        User creator = getUser(email);
+        EvaluationForm ev = evaluationFormRepository.findByIdAndCreatedByAndDeletedAtIsNull(id, creator)
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluation not found"));
+
+        if (ev.isResultsReleased()) return;
+
+        List<User> rated = evaluationAssignmentRepository.findAllByEvaluationAndSubmittedTrue(ev)
+                .stream()
+                .map(EvaluationAssignment::getEvaluatee)
+                .distinct()
+                .toList();
+        if (rated.isEmpty()) {
+            throw new BusinessRuleException("BR-007", "There are no ratings to release yet.");
+        }
+
+        ev.setResultsReleased(true);
+        evaluationFormRepository.save(ev);
+
+        notificationService.sendToAll(
+                rated.stream().filter(u -> !u.getId().equals(creator.getId())).toList(),
+                "Your results for '" + ev.getTitle() + "' are out.",
+                NotificationType.RESULTS_PUBLISHED
+        );
+        log.info("BR-007: Released results of evaluation {} to {} people", id, rated.size());
     }
 
     private User getUser(String email) {

@@ -50,4 +50,16 @@ public class EvaluationForm {
     @Column(name = "permanently_closed", nullable = false)
     @Builder.Default
     private boolean permanentlyClosed = false;
+
+    /** BR-007: until this is true, only the facilitator can see the results. */
+    @Column(name = "results_released", nullable = false)
+    @Builder.Default
+    private boolean resultsReleased = false;
+
+    /** Still open: anyone who hasn't submitted can, and should, still rate. */
+    public boolean acceptsRatings() {
+        return deletedAt == null
+                && !"CLOSED".equalsIgnoreCase(status)
+                && deadline.isAfter(LocalDateTime.now());
+    }
 }

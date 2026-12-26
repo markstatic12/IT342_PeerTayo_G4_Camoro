@@ -73,6 +73,15 @@ public class DeadlineManagementService {
             );
             notificationService.send(evaluation.getCreatedBy(), message, NotificationType.ZERO_SUBMISSIONS);
             log.info("BR-004: Sent zero-submission alert to facilitator for evaluation {}", evaluation.getId());
+            return;
+        }
+
+        // BR-007: if every rating was in, the facilitator already heard about it with the last submission
+        long total = evaluationAssignmentRepository.countByEvaluation(evaluation);
+        if (submissionCount < total && !evaluation.isResultsReleased()) {
+            String message = String.format("'%s' has closed with %d of %d ratings in. You can release the results now.",
+                    evaluation.getTitle(), submissionCount, total);
+            notificationService.send(evaluation.getCreatedBy(), message, NotificationType.SUBMISSION_RECEIVED);
         }
     }
 

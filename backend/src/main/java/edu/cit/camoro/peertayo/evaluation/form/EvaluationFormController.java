@@ -107,6 +107,15 @@ public class EvaluationFormController {
         return ResponseEntity.ok(ApiResponse.ok(Map.of("message", "Deadline extended successfully")));
     }
 
+    @PostMapping("/{id}/release-results")
+    @PreAuthorize("hasRole('FACILITATOR')")
+    public ResponseEntity<ApiResponse<Map<String, String>>> releaseResults(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        evaluationFormService.releaseResults(id, userDetails.getUsername());
+        return ResponseEntity.ok(ApiResponse.ok(Map.of("message", "Results released")));
+    }
+
     @PostMapping("/{id}/close-permanently")
     @PreAuthorize("hasRole('FACILITATOR')")
     public ResponseEntity<ApiResponse<Map<String, String>>> closePermanently(

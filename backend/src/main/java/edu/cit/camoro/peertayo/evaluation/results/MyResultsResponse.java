@@ -13,4 +13,5 @@ public class MyResultsResponse {
     private List<CriterionAverageResponse> questionAverages;
     private List<String> comments;
     private List<MyEvaluationResultResponse> evaluations;
+    private List<WaitingResultResponse> waiting;
 }

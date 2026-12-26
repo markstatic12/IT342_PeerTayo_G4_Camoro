@@ -18,8 +18,6 @@ public interface EvaluationAssignmentRepository extends JpaRepository<Evaluation
 
     List<EvaluationAssignment> findAllByEvaluatorAndSubmittedFalseOrderByEvaluationDeadlineAsc(User evaluator);
 
-    List<EvaluationAssignment> findAllByEvaluatorAndSubmittedFalseAndArchivedByEvaluatorOrderByEvaluationDeadlineAsc(User evaluator, boolean archivedByEvaluator);
-
     List<EvaluationAssignment> findAllByEvaluatorAndSubmittedTrue(User evaluator);
 
     List<EvaluationAssignment> findAllByEvaluatorAndSubmittedTrueAndArchivedByEvaluatorOrderByEvaluationDeadlineDesc(User evaluator, boolean archivedByEvaluator);
