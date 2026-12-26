@@ -73,6 +73,11 @@ abstract class AuthActivity(private val signingUp: Boolean) : AppCompatActivity(
         outState.putString(EMAIL, ui.email.value)
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        ui.notice.removeCallbacks(explainWait)
+    }
+
     private fun goBack() {
         if (isTaskRoot) open<LandingActivity>()
         finish()
@@ -85,8 +90,11 @@ abstract class AuthActivity(private val signingUp: Boolean) : AppCompatActivity(
         ui.pass.show(name, email, if (signingUp) listOf(ui.firstName.value.isNotBlank(), ui.lastName.value.isNotBlank()) + filled else filled)
     }
 
+    private val explainWait = Runnable { ui.notice.show(NoticeView.Kind.BLUE, WaitView.WAKING, WaitView.WAKING_WHY) }
+
     private fun render(state: AuthState) {
         val working = state == AuthState.Working
+        ui.notice.removeCallbacks(explainWait)
         ui.submit.setBusy(working, if (working) busyLabel else submitLabel)
         ui.google.isEnabled = !working
         when (state) {
@@ -95,7 +103,7 @@ abstract class AuthActivity(private val signingUp: Boolean) : AppCompatActivity(
                 SessionManager(this).save(state.response)
                 startActivity(Intent(this, DashboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             }
-            AuthState.Working -> ui.notice.isVisible = false
+            AuthState.Working -> { ui.notice.isVisible = false; ui.notice.postDelayed(explainWait, WaitView.SLOW) }
             AuthState.Idle -> Unit
         }
     }

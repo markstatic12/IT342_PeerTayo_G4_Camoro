@@ -12,20 +12,32 @@ The PeerTayo app in Kotlin. It has the same look, wording and rules as the websi
 - **Forms**: make, edit, extend, archive or delete a form, see class results, save them as CSV, release results
 - Notifications, settings, and a short guide on each screen (the **?** button)
 
-## Run it
-
-1. Start the backend on port 8080.
-2. Open the `mobile/` folder in Android Studio and press Run.
-
-The build finds this computer's address on the network by itself, so the virtual phone and a real phone on the same Wi-Fi both work. If it picks the wrong one:
+## Make an APK to share
 
 ```
-gradlew assembleDebug -Ppeertayo.host=192.168.1.20
+gradlew assembleRelease
 ```
 
-If the computer's address changes, build again. Windows may ask to let Java through the firewall for a real phone.
+The file is `app/build/outputs/apk/release/app-release.apk`. It uses the live site at `peertayo.onrender.com`, so it works on any phone with internet. Raise `versionCode` in `app/build.gradle.kts` before sharing an update.
 
-Google sign-in needs the project's own Google client ID and signing key.
+Build it on the same computer each time. The APK is signed with that computer's debug key, and phones refuse an update signed with a different one.
+
+The live server sleeps when nobody uses it, so the first screen can take a minute or two.
+
+## Run it with a backend on your computer
+
+Start the backend on port 8080, then say where it is:
+
+```
+gradlew installDebug -Ppeertayo.host=10.0.2.2        # virtual phone
+gradlew installDebug -Ppeertayo.host=192.168.1.20    # real phone on the same Wi-Fi
+```
+
+Without `peertayo.host`, the app uses the live site and its real data.
+
+## Google sign-in
+
+Google Cloud needs an Android client in the same project as the website's, with the package `com.example.peertayo_mobile` and the signing key's SHA-1 (`gradlew signingReport`).
 
 ## Tests
 
