@@ -1,555 +1,77 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  archivePendingEvaluation,
-  getSubmittedSummary,
-  listPendingEvaluations,
-  unarchivePendingEvaluation,
-} from './evaluationSubmissionService';
-import Skeleton from '../../../shared/components/ui/Skeleton';
-import './PendingEvaluationsPage.css';
+import { useCallback, useState } from 'react';
+import { DotsThree, TrayArrowUp } from '@phosphor-icons/react';
+import { archivePendingEvaluation, getCompletedForms, listPendingEvaluations, unarchivePendingEvaluation } from './evaluationSubmissionService';
+import { Button, Empty, LoadError, Loading, Menu, More, PageHead, SearchBox, Tabs } from '../../../shared/components/ui';
+import { groupPending, ratedCounts } from '../../../shared/lib/forms';
+import { errorMessage, isPast, plural } from '../../../shared/lib/format';
+import { useLoad } from '../../../shared/lib/useLoad';
+import { useToast } from '../../../shared/toast/toastContext';
+import ArchiveItem from '../ArchiveItem';
+import PendingForm from './PendingForm';
+import RateNext from './RateNext';
+import { byUrgency, nextUp } from './priority';
+import { smooth } from '../../../shared/motion/smooth';
+import '../evaluation.css';
 
-/* ─── Helpers ─────────────────────────────────────────────── */
-function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-}
+const loadBoth = async () => {
+  const [todo, archived, completed] = await Promise.all([listPendingEvaluations(), listPendingEvaluations({ archived: true }), getCompletedForms()]);
+  return { todo: groupPending(todo), archived: groupPending(archived), rated: ratedCounts(completed) };
+};
 
-function daysLeft(deadline) {
-  if (!deadline) return null;
-  const diff = (new Date(deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
-  // Return the raw difference, we will floor it for display or check < 0 for missed
-  return diff;
-}
-
-function formatDeadline(deadline) {
-  if (!deadline) return '—';
-  return new Date(deadline).toLocaleString([], {
-    month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
-  });
-}
-
-/**
- * The backend returns a flat list — one row per evaluatee assignment:
- *   { id, assignmentId, title, deadline, evaluateeName }
- *
- * We group them client-side by `id` (the evaluationForm id) so the UI can
- * show one card per form with a nested evaluatees list.
- */
-function groupByForm(flatList) {
-  const map = new Map();
-  for (const item of flatList) {
-    if (!map.has(item.id)) {
-      map.set(item.id, {
-        id:          item.id,
-        title:       item.title,
-        deadline:    item.deadline,
-        creatorName: item.creatorName,
-        evaluationMode: item.evaluationMode ?? 'ANONYMOUS',
-        evaluatees:  [],
-      });
-    }
-    map.get(item.id).evaluatees.push({
-      assignmentId: item.assignmentId,
-      name:         item.evaluateeName,
-      done:         false,   // pending list = always not yet submitted
-    });
-  }
-  return Array.from(map.values());
-}
-
-/* ─── Tiny inline SVG helpers ─────────────────────────────── */
-const SvgClock = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-  </svg>
-);
-const SvgAlert = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
-  </svg>
-);
-const SvgCheck = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="9 11 12 14 22 4" />
-  </svg>
-);
-const SvgSearch = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
-);
-const SvgArchive = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="21 8 21 21 3 21 3 8" /><rect x="1" y="3" width="22" height="5" />
-    <line x1="10" y1="12" x2="14" y2="12" />
-  </svg>
-);
-const SvgChevRight = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="9 18 15 12 9 6" />
-  </svg>
-);
-const SvgDots = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2.5" fill="none" stroke="currentColor" strokeLinecap="round">
-    <circle cx="12" cy="5"  r="1" fill="currentColor" />
-    <circle cx="12" cy="12" r="1" fill="currentColor" />
-    <circle cx="12" cy="19" r="1" fill="currentColor" />
-  </svg>
-);
-const SvgTrash = () => (
-  <svg viewBox="0 0 24 24" strokeWidth="2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="3 6 5 6 21 6" />
-    <path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" />
-    <path d="M9 6V4h6v2" />
-  </svg>
-);
-
-/* ─── EvalCard (list item with 3-dot menu) ────────────────── */
-function EvalCard({ form, isSelected, onSelect, onArchive, isArchived }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const dotsRef = useRef(null);
-
-  const total  = form.evaluatees.length;
-  const done   = form.evaluatees.filter((e) => e.done).length;
-  const pct    = total ? ((done / total) * 100).toFixed(0) : 0;
-  const dl     = daysLeft(form.deadline);
-  const urgent = dl !== null && dl > 0 && dl <= 3;
-  const missed = dl !== null && dl <= 0;
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (!dotsRef.current?.contains(e.target)) setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  return (
-    <div
-      className={`eval-card ${missed ? 'ec-missed' : urgent ? 'ec-warn' : 'ec-blue'}${isSelected ? ' selected' : ''}`}
-      onClick={() => onSelect(form.id)}
-    >
-      <div className="ec-top">
-        <div className="ec-title">{form.title}</div>
-        <div className="ec-top-right">
-          <span className={`ec-pill ${missed ? 'ep-missed' : urgent ? 'ep-warn' : 'ep-blue'}`}>
-            {missed ? 'Missed' : urgent ? 'Urgent' : 'Pending'}
-          </span>
-        </div>
-      </div>
-
-      <div className="ec-meta">
-        <span>Due {formatDeadline(form.deadline)}</span>
-        {dl !== null && dl > 0 && dl <= 3 && (
-          <>
-            <span className="ec-sep" />
-            <span style={{ color: 'var(--pe-warn)', fontWeight: 700 }}>{Math.ceil(dl)}d left</span>
-          </>
-        )}
-        {dl !== null && dl <= 0 && (
-          <>
-            <span className="ec-sep" />
-            <span style={{ color: 'var(--pe-danger)', fontWeight: 700 }}>Deadline Passed</span>
-          </>
-        )}
-      </div>
-
-      <div className="ec-progress-row">
-        <div className="ec-bar-track">
-          <div
-            className="ec-bar-fill"
-            style={{ width: `${pct}%`, background: urgent ? 'var(--pe-warn)' : 'var(--pe-blue)' }}
-          />
-        </div>
-        <span className="ec-prog-txt">{done}/{total}</span>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Detail panel ────────────────────────────────────────── */
-function DetailPanel({ form, onStartEvaluate }) {
-  if (!form) {
-    return (
-      <div className="detail-panel">
-        <div className="detail-empty">
-          <div className="detail-empty-icon"><SvgClock /></div>
-          <div className="detail-empty-txt">Select an evaluation to view details</div>
-        </div>
-      </div>
-    );
-  }
-
-  const evaluatees = form.evaluatees;
-  const done       = evaluatees.filter((e) => e.done).length;
-  const dl         = daysLeft(form.deadline);
-  const urgent     = dl !== null && dl <= 3;
-
-  return (
-    <div className="detail-panel">
-      <div className="dh">
-        <div>
-          <div className="dh-title">{form.title}</div>
-          <div className="dh-meta">
-            <span>By {form.creatorName}</span>
-            <span className="dh-sep" />
-            <span>Due {formatDeadline(form.deadline)}</span>
-            <span className="dh-sep" />
-            <span>{evaluatees.length} evaluatee{evaluatees.length !== 1 ? 's' : ''}</span>
-          </div>
-        </div>
-        <div className="dh-right">
-          <div className="dh-progress-hero">
-            <div className="dh-prog-num">{done}/{evaluatees.length}</div>
-            <div className="dh-prog-lbl">evaluated</div>
-          </div>
-          {dl !== null && (
-            <div className={dl <= 0 ? 'dh-missed-hero' : 'dh-urgent-hero'}>
-              <div className={dl <= 0 ? 'dh-missed-num' : 'dh-urgent-num'}>
-                {dl <= 0 ? '!' : Math.ceil(dl) + 'd'}
-              </div>
-              <div className={dl <= 0 ? 'dh-missed-lbl' : 'dh-urgent-lbl'}>
-                {dl <= 0 ? 'Missed' : 'left'}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="detail-body">
-        <div>
-          <div className="dp-section-title">Evaluatees</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {evaluatees.map((ev) => (
-              <div className="ev-row" key={ev.assignmentId}>
-                <div className={`ev-av${ev.done ? ' done' : ''}`}>
-                  {getInitials(ev.name)}
-                </div>
-                <div>
-                  <div className="ev-name">{ev.name}</div>
-                  <div className="ev-sub">Not yet submitted</div>
-                </div>
-                <div className="ev-right">
-                  <button
-                    className="btn btn-primary"
-                    disabled={dl <= 0}
-                    onClick={() => onStartEvaluate(form, ev)}
-                  >
-                    {dl <= 0 ? 'Locked' : 'Evaluate'} <SvgChevRight />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="detail-footer">
-        <span className="detail-footer-note">
-          Evaluations are independent — submit in any order.
-        </span>
-        {/* Start from first pending evaluatee — queue continues through all remaining */}
-        {evaluatees.filter((e) => !e.done).length > 0 && (
-          <button
-            className="btn btn-primary"
-            disabled={dl <= 0}
-            onClick={() => onStartEvaluate(form, evaluatees.find((e) => !e.done))}
-          >
-            {dl <= 0 ? 'Deadline Passed' : `Evaluate All (${evaluatees.filter((e) => !e.done).length})`} <SvgChevRight />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ─── Main Page ───────────────────────────────────────────── */
 export default function PendingEvaluationsPage() {
-  const navigate = useNavigate();
-  const { key: locationKey } = useLocation();
-  // Raw flat list from API, grouped into forms
-  const [rawList, setRawList]     = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [error, setError]         = useState('');
-  const [selectedId, setSelectedId] = useState(null);
-  const [filter, setFilter]       = useState('all');
-  const [search, setSearch]       = useState('');
-  const [archivedIds, setArchivedIds] = useState([]);
-  const [submittedThisMonth, setSubmittedThisMonth] = useState(0);
+  const { data, failed, loading, reload } = useLoad(loadBoth, 'to-rate');
+  const [view, setView] = useState('todo');
+  const [search, setSearch] = useState('');
+  const toast = useToast();
+  const all = data?.[view] ?? [];
+  const q = search.trim().toLowerCase();
+  const forms = all.filter((f) => [f.title, f.creatorName, ...f.people.map((p) => p.name)].some((t) => t?.toLowerCase().includes(q)));
+  const people = data?.todo.filter((f) => !isPast(f.deadline)).reduce((n, f) => n + f.people.length, 0) ?? 0;
 
-  const refreshPending = useCallback(async (message = 'Unable to load pending evaluations right now.') => {
+  const move = useCallback(async (form, close) => {
+    close();
     try {
-      const [active, archived, summary] = await Promise.all([
-        listPendingEvaluations({ archived: false }),
-        listPendingEvaluations({ archived: true }),
-        getSubmittedSummary(),
-      ]);
-      const archivedFormIds = new Set(archived.map((item) => item.id));
-      setRawList([...active, ...archived]);
-      setArchivedIds(Array.from(archivedFormIds));
-      setSubmittedThisMonth(summary?.submittedThisMonth ?? 0);
-    } catch {
-      setError(message);
-    }
-  }, []);
+      await (form.archived ? unarchivePendingEvaluation : archivePendingEvaluation)(form.id);
+      toast(form.archived ? `${form.title} is back in To rate` : `${form.title} archived`);
+      reload();
+    } catch (err) { toast(errorMessage(err, 'That didn’t go through. Try again.'), 'error'); }
+  }, [reload, toast]);
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      setLoading(true);
-      setError('');
-      await refreshPending();
-      if (mounted) setLoading(false);
-    })();
-    return () => { mounted = false; };
-  }, [refreshPending, locationKey]);
-
-  // Group flat API list into forms with evaluatees arrays
-  const forms = useMemo(() => groupByForm(rawList), [rawList]);
-
-  // Derived totals
-  const activeForms = useMemo(
-    () => forms.filter((f) => !archivedIds.includes(f.id)),
-    [forms, archivedIds]
+  const next = nextUp(data?.todo ?? []);
+  const groups = view === 'todo' ? byUrgency(forms) : forms.length ? [{ key: 'archived', forms }] : [];
+  const renderForm = (form) => (
+      <PendingForm key={form.id} form={form} rated={data.rated[form.id]} action={(
+        <Menu label={`Options for ${form.title}`} trigger={<DotsThree size={26} weight="bold" />}>
+          {(close) => (form.archived
+            ? <button type="button" onClick={() => move(form, close)}><TrayArrowUp size={20} /> Move back to To rate</button>
+            : <ArchiveItem wait={!isPast(form.deadline) && 'Rate everyone first'} onClick={() => move(form, close)} />)}
+        </Menu>
+      )} />
   );
-  const urgentCount = activeForms.filter((f) => {
-    const dl = daysLeft(f.deadline);
-    return dl !== null && dl <= 3;
-  }).length;
-  const totalPending = useMemo(
-    () => rawList.filter((item) => !archivedIds.includes(item.id)).length,
-    [rawList, archivedIds]
-  );
-  const handleArchive = useCallback(async (id, isArchived) => {
-    try {
-      if (isArchived) {
-        await unarchivePendingEvaluation(id);
-      } else {
-        await archivePendingEvaluation(id);
-      }
-      setArchivedIds((prev) =>
-        isArchived ? prev.filter((i) => i !== id) : [...prev, id]
-      );
-      if (selectedId === id) setSelectedId(null);
-      await refreshPending('Unable to refresh pending evaluations right now.');
-    } catch {
-      setError('Unable to update archive status right now.');
-    }
-  }, [selectedId]);
-
-  // Filtered forms
-  const visible = useMemo(() => forms.filter((f) => {
-    const isArchived = archivedIds.includes(f.id);
-    
-    // If viewing archives, only show archived items
-    if (filter === 'archived') {
-      if (!isArchived) return false;
-    } else {
-      // If viewing active lists, hide archived items
-      if (isArchived) return false;
-      
-      const dl = daysLeft(f.deadline);
-      const isUrgent = dl !== null && dl > 0 && dl <= 3;
-      const isMissed = dl !== null && dl <= 0;
-
-      if (filter === 'urgent' && !isUrgent) return false;
-      if (filter === 'missed' && !isMissed) return false;
-    }
-
-    if (search) {
-      const q = search.toLowerCase();
-      if (!(f.title ?? '').toLowerCase().includes(q)) return false;
-    }
-    return true;
-  }), [forms, filter, search, archivedIds]);
-
-  const selectedForm = forms.find((f) => f.id === selectedId) ?? null;
-
-  const handleSelect = useCallback((id) => {
-    setSelectedId((prev) => (prev === id ? null : id));
-  }, []);
-
-  const handleStartEvaluate = useCallback((form, ev) => {
-    // Build queue starting at the clicked evaluatee, continuing with the rest
-    const startIdx = form.evaluatees.findIndex((e) => e.assignmentId === ev.assignmentId);
-    const orderedQueue = startIdx > 0
-      ? [...form.evaluatees.slice(startIdx), ...form.evaluatees.slice(0, startIdx)]
-      : form.evaluatees;
-    navigate('/evaluate', {
-      state: {
-        form,
-        evaluatees: orderedQueue,
-        startIndex: 0,
-        evaluatee: ev, // kept for backward compat
-      },
-    });
-  }, [navigate]);
-
-  
 
   return (
-    <div className="pe-page animate-page">
-      {loading && (
-        <div className="page-col">
-          <div className="page-header">
-            <div>
-              <Skeleton variant="title" width="200px" height="20px" />
-              <Skeleton variant="text" width="280px" height="11px" style={{ marginTop:6 }} />
-            </div>
-            <Skeleton variant="rect" width="200px" height="36px" style={{ borderRadius:8 }} />
-          </div>
-          <div className="summary-strip">
-            {[1,2,3].map((i) => (
-              <div key={i} className="sum-card">
-                <Skeleton variant="circle" width="36px" height="36px" />
-                <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
-                  <Skeleton variant="title" width="40px" height="22px" />
-                  <Skeleton variant="text" width="100px" height="10px" />
-                  <Skeleton variant="text" width="80px" height="9px" />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="content-area">
-            <div className="list-col">
-              <div className="filter-row">
-                <div style={{ display:'flex', gap:6 }}>
-                  {[1,2,3].map((i) => <Skeleton key={i} variant="rect" width="60px" height="28px" style={{ borderRadius:6 }} />)}
-                </div>
-              </div>
-              <div className="eval-scroll">
-                {[1,2,3].map((i) => (
-                  <div key={i} className="eval-card ec-blue" style={{ pointerEvents:'none' }}>
-                    <div className="ec-top">
-                      <Skeleton variant="text" width="70%" height="13px" />
-                      <Skeleton variant="rect" width="55px" height="20px" style={{ borderRadius:10 }} />
-                    </div>
-                    <Skeleton variant="text" width="50%" height="10px" style={{ marginTop:6 }} />
-                    <div className="ec-progress-row" style={{ marginTop:8 }}>
-                      <Skeleton variant="rect" width="100%" height="5px" style={{ borderRadius:3 }} />
-                      <Skeleton variant="text" width="24px" height="10px" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="detail-panel">
-              <div className="detail-empty">
-                <Skeleton variant="circle" width="40px" height="40px" style={{ margin:'0 auto 12px' }} />
-                <Skeleton variant="text" width="60%" height="11px" style={{ margin:'0 auto' }} />
-              </div>
-            </div>
-          </div>
-        </div>
+    <>
+      <PageHead title="To rate" sub={data && (people ? `${plural(people, 'rating')} left to give` : 'Nobody left to rate')} />
+      {(data?.archived.length > 0 || view === 'archived' || all.length > 4) && (
+        <div className="toolbar">{(data.archived.length > 0 || view === 'archived') && <Tabs label="Show" value={view} onChange={(v) => smooth(() => { setView(v); setSearch(''); })} options={[
+          { value: 'todo', label: 'To rate', count: data.todo.length }, { value: 'archived', label: 'Archived', count: data.archived.length },
+        ]} />}{all.length > 4 && <SearchBox value={search} onChange={setSearch} placeholder="Find a form or groupmate" />}</div>
       )}
-      {!loading && error && <div className="pe-error">{error}</div>}
-      {!loading && !error && (
-        <div className="page-col">
-
-          {/* Header */}
-          <div className="page-header">
-            <div>
-              <div className="page-title">Pending Evaluations</div>
-              <div className="page-sub">Assigned to you — select a form to begin evaluating</div>
-            </div>
-            <div className="search-box">
-              <SvgSearch />
-              <input
-                type="text"
-                placeholder="Search evaluations…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Summary strip */}
-          <div className="summary-strip">
-            <div className="sum-card s-blue">
-              <div className="sum-icon si-blue"><SvgClock /></div>
-              <div>
-                <div className="sum-val">{totalPending}</div>
-                <div className="sum-lbl">Pending Count</div>
-                <div className="sum-delta sd-neutral">
-                  Across {forms.length} form{forms.length !== 1 ? 's' : ''}
-                </div>
-              </div>
-            </div>
-            <div className="sum-card s-orange">
-              <div className="sum-icon si-orange"><SvgAlert /></div>
-              <div>
-                <div className="sum-val">{urgentCount}</div>
-                <div className="sum-lbl">Urgent</div>
-                <div className="sum-delta sd-warn">Due within 3 days</div>
-              </div>
-            </div>
-            <div className="sum-card s-green">
-              <div className="sum-icon si-green"><SvgCheck /></div>
-              <div>
-                <div className="sum-val">{submittedThisMonth}</div>
-                <div className="sum-lbl">Submitted This Month</div>
-                <div className="sum-delta sd-green">Keep it up!</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Content area */}
-          <div className="content-area">
-
-            {/* LEFT: list column */}
-            <div className="list-col">
-              <div className="filter-row">
-                <div className="filter-tabs">
-                  {[
-                    { id: 'all',    label: 'All' },
-                    { id: 'urgent', label: 'Urgent' },
-                    { id: 'missed', label: 'Missed' },
-                  ].map((t) => (
-                    <div
-                      key={t.id}
-                      className={`ftab${filter === t.id ? ' active' : ''}`}
-                      onClick={() => setFilter(t.id)}
-                    >
-                      {t.label}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="eval-scroll">
-                {visible.length === 0 ? (
-                  <div className="pe-empty-list">
-                    {search ? 'No matching evaluations.' : 'No pending evaluations.'}
-                  </div>
-                ) : (
-                  visible.map((f) => (
-                    <EvalCard
-                      key={f.id}
-                      form={f}
-                      isSelected={selectedId === f.id}
-                      onSelect={handleSelect}
-                      onArchive={handleArchive}
-                      isArchived={archivedIds.includes(f.id)}
-                    />
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* RIGHT: detail panel */}
-            <DetailPanel
-              form={selectedForm}
-              onStartEvaluate={handleStartEvaluate}
-            />
-          </div>
-        </div>
-      )}
-    </div>
+      {loading && <Loading />}
+      {failed && !data && <LoadError what="your forms" onRetry={reload} />}
+      {view === 'todo' && !q && all.length > 1 && next && <RateNext next={next} />}
+      {groups.map((g) => (
+        <section key={g.key} className="urgency">
+          {groups.length > 1 && <h2>{g.title} <span className="num">{plural(g.forms.length, 'form')}</span></h2>}
+          <More key={view + q} items={g.forms} first={4} step={6}>{(shown) => <div className="todos">{shown.map(renderForm)}</div>}</More>
+        </section>
+      ))}
+      {q && !forms.length && all.length > 0 && <p>Nothing matches “{search.trim()}”.</p>}
+      {data && all.length === 0 && (view === 'todo' ? (
+        <Empty done title="You're all caught up" action={<Button to="/my-results" variant="secondary">See my results</Button>}>
+          When someone sends your group a form, the people you need to rate will be listed here.
+        </Empty>
+      ) : <Empty title="No archived forms">You can archive a form once its deadline has passed. It stays here until you move it back.</Empty>)}
+    </>
   );
 }

@@ -1,0 +1,68 @@
+/* Entrances. Every .a-* element waits for .is-in on its scene, then plays once; --d staggers it. */
+:root { --out: cubic-bezier(0.16, 1, 0.3, 1); --back: cubic-bezier(0.22, 1.45, 0.4, 1); --glide: cubic-bezier(0.3, 1.12, 0.35, 1); }
+
+/* Screens fade into each other */
+::view-transition { pointer-events: none; }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 240ms; animation-timing-function: ease; }
+/* The frame is already live, so its own highlight can slide */
+::view-transition-old(app-side) { display: none; }
+::view-transition-new(app-side) { animation: none; }
+@keyframes page-in { from { opacity: 0; translate: 0 10px; } }
+.a-rise, .a-pop, .a-grow, .a-phone, .a-burst, .a-panel, .a-drop, .a-toss, .a-fly, .a-spin, .a-wipe { opacity: 0; }
+.a-line { transform: translateY(112%); }
+.a-draw { stroke-dasharray: 1 2; stroke-dashoffset: 1.05; }
+
+.is-in .a-rise { animation: rise 800ms var(--out) var(--d, 0ms) both; }
+.is-in .a-line { animation: line 950ms var(--out) var(--d, 0ms) both; }
+.is-in .a-pop { animation: pop 750ms var(--back) var(--d, 0ms) both; }
+.is-in > .a-grow, .is-in :not(.end__stage) > .a-grow { animation: grow 1100ms var(--out) var(--d, 0ms) both; }
+.is-in .a-wipe { animation: wipe 900ms var(--out) var(--d, 0ms) both; }
+.is-in .a-draw { animation: draw 1700ms cubic-bezier(0.5, 0, 0.2, 1) var(--d, 0ms) both; }
+.is-in .a-phone { animation: phone 1000ms var(--out) 60ms both; }
+.is-in .a-burst { animation: burst 700ms var(--back) var(--d, 0ms) both; }
+.is-in .a-fly { animation: fly 1100ms var(--out) 900ms both; }
+.is-in .a-spin { animation: spin 1000ms var(--out) 900ms both; }
+.is-in .a-panel { animation: panel 900ms var(--out) both; }
+.is-in .a-drop { animation: drop 700ms var(--out) var(--d, 0ms) both; }
+.is-in .a-toss { animation: toss 1150ms var(--out) var(--d, 0ms) both; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes line { to { transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(40px) scale(0.72); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes grow { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes wipe { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes phone { from { opacity: 0; transform: translateY(62%) scale(0.5); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes burst { from { opacity: 0; transform: translateX(-52px) scale(0.76); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes fly { from { opacity: 0; transform: translate(-150px, 130px) rotate(-38deg) scale(0.35); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes spin { from { opacity: 0; transform: translateY(30px) rotateY(-250deg) scale(0.4); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes panel { from { opacity: 0; transform: scale(0.6, 0.5); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { opacity: 0; transform: translateY(70px) scale(0.86); } to { opacity: 1; transform: none; } }
+@keyframes toss { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.45); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes bump { from { transform: scale(1.35); } }
+
+/* Table rows, the group, and the changing average */
+.l-record tbody tr { opacity: 0; }
+.l-record.is-in tbody tr { animation: rise 700ms var(--out) both; }
+.l-record.is-in tbody tr:nth-child(1) { animation-delay: 320ms; } .l-record.is-in tbody tr:nth-child(2) { animation-delay: 410ms; }
+.l-record.is-in tbody tr:nth-child(3) { animation-delay: 500ms; } .l-record.is-in tbody tr:nth-child(4) { animation-delay: 590ms; }
+.lineup__one { transform-box: fill-box; }
+.end__stage .lineup__one { transform: translateY(105%); }
+.end__stage.is-in .lineup__one { animation: line 900ms var(--back) both; }
+.end__stage.is-in .lineup__one:nth-child(1) { animation-delay: 350ms; } .end__stage.is-in .lineup__one:nth-child(3) { animation-delay: 440ms; }
+.end__stage.is-in .lineup__one:nth-child(5) { animation-delay: 530ms; } .end__stage.is-in .lineup__one:nth-child(2) { animation-delay: 620ms; }
+.end__stage.is-in .lineup__one:nth-child(4) { animation-delay: 900ms; }
+.try__avg strong { animation: bump 320ms var(--out); }
+.note figcaption { animation: rise 420ms var(--out); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.landing, .auth) [class*='a-'], .landing tbody tr, .landing .lineup__one, .landing .note figcaption, .landing .try__avg strong {
+    animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important;
+  }
+}
+
+/* Decorations */
+.shape { position: absolute; display: block; }
+.loop { position: absolute; overflow: visible; }
+.loop path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+.dots { position: absolute; background: radial-gradient(circle, currentColor 1.7px, transparent 2px) 0 0 / 15px 15px; color: #6ea4ff; }

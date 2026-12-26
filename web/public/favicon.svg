@@ -1,12 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- Background -->
-  <rect width="32" height="32" rx="8" fill="#3b82f6"/>
-
-  <!-- Checkbox — centered -->
-  <rect x="7" y="7" width="18" height="18" rx="4"
-    stroke="white" stroke-width="2" fill="rgba(255,255,255,0.15)"/>
-
-  <!-- Checkmark -->
-  <polyline points="11,16 14,19 21,12"
-    stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#1556e8"/>
+  <g transform="translate(12 9) scale(0.72)">
+    <path d="M28 2h6a21 21 0 0 1 0 42h-6zM2 38a11 11 0 0 1 22 0v13a11 11 0 0 1-22 0z" fill="#fff"/>
+    <circle cx="13" cy="13" r="11" fill="#ffc629"/>
+  </g>
 </svg>
