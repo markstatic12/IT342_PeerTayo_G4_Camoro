@@ -1,238 +1,93 @@
 package com.example.peertayo_mobile.data.repository
 
 import com.example.peertayo_mobile.data.api.EvaluationApi
+import com.example.peertayo_mobile.data.api.RetrofitClient
 import com.example.peertayo_mobile.data.model.*
 
-class EvaluationRepository(private val api: EvaluationApi) {
+class EvaluationRepository(private val api: EvaluationApi = RetrofitClient.evaluationApi) {
 
-    suspend fun listPendingEvaluations(): Result<List<PendingEvaluation>> = runCatching {
-        val response = api.listPendingEvaluations()
-        if (response.isSuccessful) {
-            response.body()?.data?.evaluations ?: emptyList()
-        } else {
-            throw Exception("Failed to load pending evaluations")
-        }
+    private companion object {
+        const val NOT_LOADED = "We couldn’t load this. Try again."
+        const val NOT_DONE = "That didn’t go through. Try again."
     }
 
-    suspend fun submitEvaluation(id: Long, request: SubmitEvaluationRequest): Result<Unit> = runCatching {
-        val response = api.submitEvaluation(id, request)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to submit evaluation")
-        }
+    // ── To rate ──────────────────────────────────────────────────────
+    suspend fun listPending(archived: Boolean = false): Result<List<PendingEvaluation>> =
+        apiCall(NOT_LOADED) { api.listPending(archived) }.map { it?.evaluations.orEmpty() }
+
+    suspend fun setPendingArchived(id: Long, archived: Boolean): Result<Any?> =
+        apiCall(NOT_DONE) { if (archived) api.archivePending(id) else api.unarchivePending(id) }
+
+    suspend fun submit(assignmentId: Long, request: SubmitEvaluationRequest): Result<Any?> =
+        apiCall("Your ratings weren’t sent. They’re still here, so try again.") { api.submit(assignmentId, request) }
+
+    // ── Submitted ────────────────────────────────────────────────────
+    suspend fun getCompleted(): Result<CompletedForms> =
+        apiCall(NOT_LOADED) { api.getCompleted() }.map { it?.completed ?: CompletedForms() }
+
+    suspend fun setCompletedArchived(id: Long, archived: Boolean): Result<Any?> =
+        apiCall(NOT_DONE) { if (archived) api.archiveCompleted(id) else api.unarchiveCompleted(id) }
+
+    suspend fun deleteCompleted(id: Long): Result<Any?> = apiCall(NOT_DONE) { api.deleteCompleted(id) }
+
+    // ── My results ───────────────────────────────────────────────────
+    suspend fun getMyResults(): Result<MyResults?> = apiCall(NOT_LOADED) { api.getMyResults() }.map { it?.results }
+
+    suspend fun setMyResultArchived(id: Long, archived: Boolean): Result<Any?> =
+        apiCall(NOT_DONE) { if (archived) api.archiveMyResult(id) else api.unarchiveMyResult(id) }
+
+    // ── Forms this person made ───────────────────────────────────────
+    suspend fun listCreated(): Result<List<CreatedEvaluation>> =
+        apiCall(NOT_LOADED) { api.listCreated() }.map { it?.evaluations.orEmpty() }
+
+    suspend fun getEvaluation(id: Long): Result<CreatedEvaluation?> = apiCall(NOT_LOADED) { api.getEvaluation(id) }.map { it?.evaluation }
+
+    suspend fun getParticipants(id: Long): Result<ParticipantsResponse?> = apiCall(NOT_LOADED) { api.getParticipants(id) }
+
+    suspend fun createEvaluation(request: CreateEvaluationRequest): Result<Any?> =
+        apiCall("The form wasn’t sent. Everything you typed is still here, so try again.") { api.createEvaluation(request) }
+
+    suspend fun updateEvaluation(id: Long, request: UpdateEvaluationRequest): Result<Any?> =
+        apiCall("The form wasn’t saved. Everything you typed is still here, so try again.") { api.updateEvaluation(id, request) }
+
+    /** A form is archived by saving it again, unchanged, with this status. */
+    suspend fun archiveEvaluation(form: CreatedEvaluation): Result<Any?> = apiCall(NOT_DONE) {
+        api.updateEvaluation(form.id, UpdateEvaluationRequest(form.title, form.description.orEmpty(), form.deadline.orEmpty().take(19), status = "ARCHIVED"))
     }
 
-    suspend fun getSubmittedSummary(): Result<SubmittedSummary> = runCatching {
-        val response = api.getSubmittedSummary()
-        if (response.isSuccessful) {
-            response.body()?.data ?: SubmittedSummary(0, 0)
-        } else {
-            throw Exception("Failed to load summary")
-        }
-    }
+    suspend fun deleteEvaluation(id: Long): Result<Any?> = apiCall(NOT_DONE) { api.deleteEvaluation(id) }
 
-    suspend fun getCompletedForms(): Result<CompletedFormsResponse> = runCatching {
-        val response = api.getCompletedForms()
-        if (response.isSuccessful) {
-            response.body()?.data?.completed ?: CompletedFormsResponse(forms = emptyList())
-        } else {
-            throw Exception("Failed to load completed forms")
-        }
-    }
+    suspend fun releaseResults(id: Long): Result<Any?> = apiCall(NOT_DONE) { api.releaseResults(id) }
 
-    suspend fun archiveCompletedForm(evaluationId: Long): Result<Unit> = runCatching {
-        val response = api.archiveCompletedForm(evaluationId)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to archive completed form")
-        }
-    }
+    suspend fun extendDeadline(id: Long, newDeadline: String): Result<Any?> =
+        apiCall(NOT_DONE) { api.extendDeadline(id, mapOf("newDeadline" to newDeadline)) }
 
-    suspend fun unarchiveCompletedForm(evaluationId: Long): Result<Unit> = runCatching {
-        val response = api.unarchiveCompletedForm(evaluationId)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to unarchive completed form")
-        }
-    }
+    suspend fun closePermanently(id: Long): Result<Any?> = apiCall(NOT_DONE) { api.closePermanently(id) }
 
-    suspend fun deleteCompletedForm(evaluationId: Long): Result<Unit> = runCatching {
-        val response = api.deleteCompletedForm(evaluationId)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to delete completed form")
-        }
-    }
+    suspend fun getEvaluationResults(id: Long): Result<EvaluationResultsResponse?> = apiCall(NOT_LOADED) { api.getEvaluationResults(id) }
 
-    suspend fun getMyResults(): Result<MyResults?> = runCatching {
-        val response = api.getMyResults()
-        if (response.isSuccessful) {
-            response.body()?.data?.results
-        } else {
-            throw Exception("Failed to load results")
-        }
-    }
+    suspend fun getEvaluateeSubmissions(id: Long, userId: Long): Result<EvaluateeSubmissionsResponse?> =
+        apiCall(NOT_LOADED) { api.getEvaluateeSubmissions(id, userId) }
 
-    suspend fun archiveMyResult(evaluationId: Long): Result<Unit> = runCatching {
-        val response = api.archiveMyResult(evaluationId)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to archive result")
-        }
-    }
+    // ── People, notifications, settings ──────────────────────────────
+    suspend fun searchUsers(query: String): Result<List<UserResponse>> =
+        apiCall("Search isn’t working right now. Try again.") { api.searchUsers(query) }.map { it?.users.orEmpty() }
 
-    suspend fun unarchiveMyResult(evaluationId: Long): Result<Unit> = runCatching {
-        val response = api.unarchiveMyResult(evaluationId)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to unarchive result")
-        }
-    }
+    suspend fun listNotifications(): Result<List<NotificationItem>> =
+        apiCall(NOT_LOADED) { api.listNotifications() }.map { it?.notifications.orEmpty() }
 
-    suspend fun listCreatedEvaluations(): Result<List<CreatedEvaluation>> = runCatching {
-        val response = api.listCreatedEvaluations()
-        if (response.isSuccessful) {
-            response.body()?.data?.evaluations ?: emptyList()
-        } else {
-            throw Exception("Failed to load created evaluations")
-        }
-    }
+    suspend fun markNotificationAsRead(id: Long): Result<Any?> = apiCall(NOT_DONE) { api.markNotificationAsRead(id) }
 
-    suspend fun getEvaluationResults(id: Long): Result<EvaluationResultsResponse?> = runCatching {
-        val response = api.getEvaluationResults(id)
-        if (response.isSuccessful) {
-            response.body()?.data
-        } else {
-            throw Exception("Failed to load evaluation results")
-        }
-    }
+    suspend fun getPreferences(): Result<NotificationPreferences?> = apiCall(NOT_LOADED) { api.getPreferences() }
 
-    suspend fun getEvaluateeSubmissions(evaluationId: Long, evaluateeId: Long): Result<EvaluateeSubmissionsResponse?> = runCatching {
-        val response = api.getEvaluateeSubmissions(evaluationId, evaluateeId)
-        if (response.isSuccessful) {
-            response.body()?.data
-        } else {
-            throw Exception("Failed to load evaluatee submissions")
-        }
-    }
+    suspend fun updatePreferences(request: NotificationPreferences): Result<Any?> =
+        apiCall("That change wasn’t saved. Try again.") { api.updatePreferences(request) }
 
-    suspend fun createEvaluation(request: CreateEvaluationRequest): Result<CreatedEvaluation?> = runCatching {
-        val response = api.createEvaluation(request)
-        if (response.isSuccessful) {
-            response.body()?.data?.evaluation
-        } else {
-            throw Exception("Failed to create evaluation")
-        }
-    }
+    suspend fun getProfile(): Result<UserResponse?> = apiCall(NOT_LOADED) { api.getProfile() }.map { it?.user }
 
-    suspend fun updateEvaluation(id: Long, request: CreateEvaluationRequest): Result<CreatedEvaluation?> = runCatching {
-        val response = api.updateEvaluation(id, request)
-        if (response.isSuccessful) {
-            response.body()?.data?.evaluation
-        } else {
-            throw Exception("Failed to update evaluation")
-        }
-    }
+    suspend fun updateProfile(request: UpdateProfileRequest): Result<AuthResponse?> =
+        apiCall("Your details weren’t saved. Try again.") { api.updateProfile(request) }
 
-    suspend fun searchUsers(query: String): Result<List<UserResponse>> = runCatching {
-        val response = api.searchUsers(query)
-        if (response.isSuccessful) {
-            response.body()?.data?.users ?: emptyList()
-        } else {
-            throw Exception("Failed to search users")
-        }
-    }
-
-    suspend fun promoteToFacilitator(): Result<UserResponse?> = runCatching {
-        val response = api.promoteToFacilitator()
-        if (response.isSuccessful) {
-            response.body()?.data?.user
-        } else {
-            throw Exception("Failed to promote to facilitator")
-        }
-    }
-
-    suspend fun listNotifications(): Result<List<NotificationItem>> = runCatching {
-        val response = api.listNotifications()
-        if (response.isSuccessful) {
-            response.body()?.data?.get("notifications") ?: emptyList()
-        } else {
-            throw Exception("Failed to load notifications")
-        }
-    }
-
-    suspend fun markNotificationAsRead(id: Long): Result<Unit> = runCatching {
-        val response = api.markNotificationAsRead(id)
-        if (!response.isSuccessful) {
-            throw Exception("Failed to mark notification as read")
-        }
-    }
-
-    // ── Settings & Profile (GAP Parity) ──────────────────────────────
-    suspend fun getProfile(): Result<UserResponse?> = runCatching {
-        val response = api.getProfile()
-        if (response.isSuccessful) {
-            response.body()?.data?.get("user")
-        } else {
-            throw Exception("Failed to load profile")
-        }
-    }
-
-    suspend fun updateProfile(request: UpdateProfileRequest): Result<AuthResponse?> = runCatching {
-        val response = api.updateProfile(request)
-        if (response.isSuccessful) {
-            response.body()?.data
-        } else {
-            throw Exception("Failed to update profile")
-        }
-    }
-
-    suspend fun changePassword(request: ChangePasswordRequest): Result<Unit> = runCatching {
-        val response = api.changePassword(request)
-        if (!response.isSuccessful) {
-            throw Exception("Failed to change password")
-        }
-    }
-
-    suspend fun getPreferences(): Result<NotificationPreferences?> = runCatching {
-        val response = api.getPreferences()
-        if (response.isSuccessful) {
-            response.body()?.data
-        } else {
-            throw Exception("Failed to load preferences")
-        }
-    }
-
-    suspend fun updatePreferences(request: NotificationPreferences): Result<Unit> = runCatching {
-        val response = api.updatePreferences(request)
-        if (!response.isSuccessful) {
-            throw Exception("Failed to update preferences")
-        }
-    }
-
-    suspend fun deleteEvaluation(id: Long): Result<Unit> = runCatching {
-        val response = api.deleteEvaluation(id)
-        if (!response.isSuccessful) {
-            throw Exception("Failed to delete evaluation")
-        }
-    }
-
-    suspend fun extendDeadline(id: Long, newDeadline: String): Result<Unit> = runCatching {
-        val response = api.extendDeadline(id, mapOf("newDeadline" to newDeadline))
-        if (!response.isSuccessful) {
-            throw Exception("Failed to extend deadline")
-        }
-    }
-
-    suspend fun closePermanently(id: Long): Result<Unit> = runCatching {
-        val response = api.closePermanently(id)
-        if (!response.isSuccessful) {
-            throw Exception(parseError(response.errorBody()) ?: "Failed to close permanently")
-        }
-    }
-
-    private fun parseError(errorBody: okhttp3.ResponseBody?): String? {
-        return try {
-            val json = errorBody?.string()
-            val gson = com.google.gson.Gson()
-            val apiResponse = gson.fromJson(json, ApiResponse::class.java)
-            apiResponse.error?.message
-        } catch (e: Exception) {
-            null
-        }
-    }
+    suspend fun changePassword(request: ChangePasswordRequest): Result<Any?> =
+        apiCall("Your password wasn’t changed. Try again.") { api.changePassword(request) }
 }

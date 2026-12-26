@@ -1,108 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The website's colours, with the same names (web/src/index.css) -->
 <resources>
+    <color name="accent">#1556E8</color>
+    <color name="accent_dark">#0F41B4</color>
+    <color name="accent_tint">#E9F0FF</color>
+    <color name="sky">#D3E5FF</color>
+    <color name="sky_deep">#A9CCFF</color>
+    <color name="navy">#0C1B3D</color>
+    <color name="navy_light">#142A5C</color>
+    <color name="yellow">#FFC629</color>
+    <color name="yellow_tint">#FFF3CF</color>
+    <color name="yellow_ink">#6D4D00</color>
+    <color name="coral">#F0765A</color>
+    <color name="coral_tint">#FFEAE4</color>
+    <color name="red">#C22F1D</color>
+    <color name="red_tint">#FDEBE7</color>
+    <color name="red_ink">#7D1F12</color>
+    <color name="ok">#17694A</color>
+    <color name="ok_tint">#E0F3EA</color>
 
-    <!-- ═══════════════════════════════════════════════════════════════════
-         DESIGN TOKENS — Exactly matches web variables.css + DashboardPage.css
-         Primary: Blue #3b82f6 | Background: #080b14 | Surface: #111827
-         ═══════════════════════════════════════════════════════════════════ -->
+    <color name="ink">#0F172A</color>
+    <color name="ink_2">#434F66</color>
+    <color name="ink_3">#5D6A82</color>
+    <color name="line">#DFE6F0</color>
+    <color name="line_strong">#B3BFD1</color>
+    <color name="track">#E4EAF3</color>
+    <color name="dot_off">#D5DFEF</color>
+    <color name="ground">#F5F8FD</color>
+    <color name="paper">#FFFFFF</color>
 
-    <!-- Background Layers -->
-    <color name="bg_primary">#080B14</color>
-    <color name="bg_secondary">#0F1623</color>
-    <color name="bg_surface">#111827</color>
-    <color name="bg_surface_2">#161B27</color>
-    <color name="bg_card">#111827</color>
-    <color name="bg_card_hover">#1E293B</color>
-    <color name="bg_topbar">#0C1020</color>
+    <!-- On solid blue -->
+    <color name="on_blue_2">#E0EAFF</color>
+    <color name="on_blue_track">#47FFFFFF</color>
+    <color name="on_blue_line">#4DFFFFFF</color>
+    <color name="on_blue_press">#24FFFFFF</color>
 
-    <!-- Text Hierarchy -->
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="text_muted">#64748B</color>
-    <color name="text_dim">#475569</color>
-    <color name="text_placeholder">#2D3F55</color>
-
-    <!-- ── Brand Blue (Primary Action Color) ───────────────── -->
-    <color name="blue_primary">#3B82F6</color>
-    <color name="blue_light">#60A5FA</color>
-    <color name="blue_dark">#1E40AF</color>
-    <color name="blue_darker">#1D4ED8</color>
-    <color name="blue_600">#2563EB</color>
-    <color name="blue_dim">#0D1929</color>
-    <!-- Surfaces with blue tint -->
-    <color name="blue_surface">#111D35</color>
-    <color name="blue_border">#1E3A5F</color>
-    <color name="blue_glow">#1A3B82F6</color>
-
-    <!-- Border & Divider -->
-    <color name="border_subtle">#12FFFFFF</color>
-    <color name="border_normal">#1CFFFFFF</color>
-    <color name="border_focus">#3B82F6</color>
-    <color name="border_card">#12FFFFFF</color>
-
-    <!-- Accent Colors -->
-    <color name="orange_accent">#F97316</color>
-    <color name="orange_accent_dim">#1EF97316</color>
-    <color name="orange_accent_border">#38F97316</color>
-    <color name="accent_purple">#A78BFA</color>
-    <color name="accent_purple_dim">#1EA78BFA</color>
-    <color name="accent_warm">#F59E0B</color>
-    <color name="yellow_warning">#EAB308</color>
-    <color name="yellow_warning_dim">#1EEAB308</color>
-
-    <!-- Status Colors -->
-    <color name="green_success">#22C55E</color>
-    <color name="green_success_dim">#1222C55E</color>
-    <color name="green_success_border">#3322C55E</color>
-    <color name="red_error">#EF4444</color>
-    <color name="red_error_dim">#0FEF4444</color>
-    <color name="red_error_border">#33EF4444</color>
-    <color name="red_error_text">#FCA5A5</color>
-
-    <!-- Bottom Nav -->
-    <color name="bottom_nav_bg">#F5111827</color>
-    <color name="nav_active">#3B82F6</color>
-    <color name="nav_inactive">#475569</color>
-
-    <!-- Utility -->
-    <color name="transparent">@android:color/transparent</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="black">#FF000000</color>
-    <color name="text_on_blue">#FFFFFFFF</color>
-
-    <!-- ── Legacy aliases kept for backward compat ─────────── -->
-    <color name="primary_color">#3B82F6</color>
-    <color name="primary_dark">#1E40AF</color>
-    <color name="accent_color">#60A5FA</color>
-    <color name="dark_bg">#080B14</color>
-    <color name="dark_surface">#111827</color>
-    <color name="dark_surface_2">#161B27</color>
-    <color name="dark_card">#111827</color>
-    <color name="dark_border">#1CFFFFFF</color>
-    <color name="dark_border_hi">#1CFFFFFF</color>
-    <color name="primary_text_color">#F8FAFC</color>
-    <color name="secondary_text_color">#94A3B8</color>
-    <color name="muted_text">#64748B</color>
-    <color name="dim_text">#475569</color>
-    <color name="overlay_light">@android:color/transparent</color>
-    <!-- old cyan names → remapped to blue for compatibility -->
-    <color name="cyan_primary">#3B82F6</color>
-    <color name="cyan_dim">#0D1929</color>
-    <color name="cyan_glow">#263B82F6</color>
-    <color name="cyan_soft">#123B82F6</color>
-    <color name="orange_warning">#F97316</color>
-    <color name="text_on_cyan">#FFFFFF</color>
-    <color name="card_bg">#0DFFFFFF</color>
-    <color name="card_bg_solid">#111827</color>
-    <color name="card_hover">#14FFFFFF</color>
-    <color name="accent_orange">#F97316</color>
-    <color name="blue_surface_dim">#0A3B82F6</color>
-
-    <!-- ── Rating Scale Colors (matches web EvaluateFormPage.css) ── -->
-    <color name="rating_1">#EF4444</color>
-    <color name="rating_2">#F97316</color>
-    <color name="rating_3">#EAB308</color>
-    <color name="rating_4">#10B981</color>
-    <color name="rating_5">#3B82F6</color>
-
+    <!-- Comments -->
+    <color name="said_yellow">#FFEDB8</color>
+    <color name="said_sky">#D9E7FF</color>
+    <color name="said_coral">#FFDBD1</color>
 </resources>

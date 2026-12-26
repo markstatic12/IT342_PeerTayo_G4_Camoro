@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp" android:background="@drawable/row">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/title" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="2dp">
+            <TextView android:id="@+id/due" style="@style/Text.Muted" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+            <TextView android:id="@+id/tag" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="14sp" android:visibility="gone" />
+        </LinearLayout>
+        <com.example.peertayo_mobile.ui.ProgressLine android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" />
+    </LinearLayout>
+    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="14dp" android:src="@drawable/ph_caret_right" app:tint="@color/accent" android:importantForAccessibility="no" />
+</LinearLayout>

@@ -20,4 +20,10 @@ interface AuthApi {
 
     @POST("auth/refresh-silent")
     suspend fun refreshSilent(@Body request: Map<String, String>): Response<ApiResponse<AuthResponse>>
+
+    @POST("auth/promote-to-facilitator")
+    suspend fun promoteToFacilitator(): Response<ApiResponse<AuthResponse>>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<ApiResponse<Any>>
 }

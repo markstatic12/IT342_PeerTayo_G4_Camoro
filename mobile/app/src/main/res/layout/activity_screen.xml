@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/ground">
+    <LinearLayout android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/top_bar" android:elevation="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="60dp" android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="8dp">
+            <ImageButton android:id="@+id/back" style="@style/IconButton" android:src="@drawable/ph_arrow_left" app:tint="@color/paper" android:contentDescription="Back" />
+            <TextView android:id="@+id/heading" style="@style/Text.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:textColor="@color/paper" android:accessibilityHeading="true" />
+            <ImageButton android:id="@id/guide" style="@style/IconButton" android:src="@drawable/ph_question" app:tint="@color/paper" android:contentDescription="Explain this screen" />
+        </LinearLayout>
+    </LinearLayout>
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:scrollbars="none">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/edge" android:clipToPadding="false" android:clipChildren="false">
+                <com.example.peertayo_mobile.ui.WaitView android:id="@+id/waiting" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+                <FrameLayout android:id="@+id/holder" android:layout_width="match_parent" android:layout_height="wrap_content" android:clipChildren="false" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    <LinearLayout android:id="@id/guideButtons" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:background="@drawable/bottom_bar" android:elevation="12dp" android:visibility="gone">
+        <com.google.android.material.button.MaterialButton android:id="@+id/footerLeft" style="@style/Btn.Secondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:layout_marginEnd="12dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/footerRight" style="@style/Btn" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" />
+    </LinearLayout>
+</LinearLayout>

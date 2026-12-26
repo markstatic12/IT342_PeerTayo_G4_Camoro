@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools">
+    <TextView android:id="@+id/deadlineLabel" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="Deadline" />
+    <LinearLayout android:id="@+id/deadlineBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical" android:paddingStart="13dp" android:paddingEnd="13dp" android:background="@drawable/input" android:clickable="true" android:focusable="true">
+        <TextView android:id="@+id/deadlineValue" style="@style/Text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+        <ImageView android:layout_width="21dp" android:layout_height="21dp" android:src="@drawable/ph_calendar_blank" app:tint="@color/accent" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <TextView android:id="@+id/deadlineNote" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:accessibilityLiveRegion="polite" />
+    <LinearLayout android:id="@+id/deadlinePresets" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" />
+</merge>

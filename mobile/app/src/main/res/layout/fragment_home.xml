@@ -1,372 +1,57 @@
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/swipeRefresh"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/bg_primary"
-        android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <!-- ═══════════ GREETING CARD ═══════════ -->
-        <LinearLayout
-            android:id="@+id/greetingCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_greeting_card"
-            android:padding="20dp"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:id="@+id/tvGreeting"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Good evening,"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:fontFamily="@font/plus_jakarta_sans" />
-
-            <TextView
-                android:id="@+id/tvUserName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="User"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:letterSpacing="-0.02"
-                android:layout_marginTop="2dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="8dp">
-
-                <TextView
-                    android:id="@+id/tvDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp"
-                    android:fontFamily="@font/plus_jakarta_sans" />
-
-                <TextView
-                    android:id="@+id/tvRolePill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_role_pill"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="3dp"
-                    android:textColor="@color/cyan_primary"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="0.06" />
-            </LinearLayout>
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="match_parent">
+<androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:scrollbars="none">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/edge" android:clipToPadding="false" android:clipChildren="false">
+    <com.example.peertayo_mobile.ui.WaitView android:id="@+id/waiting" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+        <com.example.peertayo_mobile.dashboard.BannerView android:id="@+id/banner" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:id="@+id/first" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+            <TextView style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Your first steps" android:layout_marginBottom="12dp" />
+            <LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
         </LinearLayout>
-
-        <!-- ═══════════ FACILITATOR PROMO BANNER ═══════════ -->
-        <LinearLayout
-            android:id="@+id/promoBanner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_fac_promo"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/promoTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/promo_title"
-                android:textColor="@color/orange_accent"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/plus_jakarta_sans" />
-
-            <TextView
-                android:id="@+id/promoDesc"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/promo_desc"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:layout_marginTop="4dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPromote"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="@string/promo_button"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:backgroundTint="@color/orange_accent"
-                android:textColor="@color/white"
-                app:cornerRadius="8dp"
-                android:layout_marginTop="8dp"
-                xmlns:app="http://schemas.android.com/apk/res-auto" />
+        <LinearLayout android:id="@+id/todo" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView style="@style/Text.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="To rate" />
+            <TextView android:id="@+id/todoAll" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="See everyone" />
         </LinearLayout>
-
-        <!-- ═══════════ SHORTCUT GRID (2×2) ═══════════ -->
-        <GridLayout
-            android:id="@+id/shortcutGrid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:layout_marginBottom="16dp"
-            android:useDefaultMargins="true">
-
-            <!-- Pending -->
-            <LinearLayout
-                android:id="@+id/cardPending"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:orientation="vertical"
-                android:background="@drawable/bg_shortcut_card"
-                android:padding="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_nav_pending"
-                    app:tint="@color/cyan_primary"
-                    android:layout_marginBottom="6dp" />
-
-                <TextView
-                    android:id="@+id/tvPendingCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="—"
-                    android:textColor="@color/cyan_primary"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stat_pending"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="0.06"
-                    android:textAllCaps="true"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <!-- My Average -->
-            <LinearLayout
-                android:id="@+id/cardAverage"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:orientation="vertical"
-                android:background="@drawable/bg_shortcut_card"
-                android:padding="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_results"
-                    app:tint="@color/orange_accent"
-                    android:layout_marginBottom="6dp" />
-
-                <TextView
-                    android:id="@+id/tvAverageScore"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="—"
-                    android:textColor="@color/orange_accent"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stat_average"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="0.06"
-                    android:textAllCaps="true"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <!-- Submitted -->
-            <LinearLayout
-                android:id="@+id/cardSubmitted"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:orientation="vertical"
-                android:background="@drawable/bg_shortcut_card"
-                android:padding="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_nav_done"
-                    app:tint="@color/green_success"
-                    android:layout_marginBottom="6dp" />
-
-                <TextView
-                    android:id="@+id/tvSubmittedCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="—"
-                    android:textColor="@color/green_success"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stat_submitted"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="0.06"
-                    android:textAllCaps="true"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-
-            <!-- Needs Attention -->
-            <LinearLayout
-                android:id="@+id/cardAttention"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:orientation="vertical"
-                android:background="@drawable/bg_shortcut_card"
-                android:padding="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_nav_notif"
-                    app:tint="@color/orange_warning"
-                    android:layout_marginBottom="6dp" />
-
-                <TextView
-                    android:id="@+id/tvAttentionCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="—"
-                    android:textColor="@color/orange_warning"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stat_attention"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:letterSpacing="0.06"
-                    android:textAllCaps="true"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-        </GridLayout>
-
-        <!-- ═══════════ RECENT ACTIVITY SECTION ═══════════ -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/recent_activity"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:layout_marginBottom="8dp" />
-
-        <LinearLayout
-            android:id="@+id/recentActivityContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_glass_card"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:id="@+id/tvRecentEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/recent_empty"
-                android:textColor="@color/text_muted"
-                android:textSize="13sp"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:gravity="center" />
+            <LinearLayout android:id="@+id/todoRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
         </LinearLayout>
-
-        <!-- ═══════════ QUOTE BOX ═══════════ -->
-        <LinearLayout
-            android:id="@+id/quoteBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_quote_box"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="💡"
-                android:textSize="18sp" />
-
-            <TextView
-                android:id="@+id/tvQuote"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/default_quote"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:fontStyle="italic"
-                android:lineSpacingMultiplier="1.4"
-                android:layout_marginTop="6dp" />
+        <LinearLayout android:id="@+id/rated" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView style="@style/Text.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="How your group rated you" />
+            <TextView android:id="@+id/ratedAll" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="By form" />
         </LinearLayout>
-
+            <com.example.peertayo_mobile.ui.ScoreChart android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/running" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView style="@style/Text.H2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Forms you’re running" />
+            <TextView android:id="@+id/runningAll" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="See all" />
+        </LinearLayout>
+            <LinearLayout android:id="@+id/runningRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+        <LinearLayout style="@style/Card.Blue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+            <TextView style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Your average" android:textColor="@color/paper" />
+            <LinearLayout android:id="@+id/average" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="8dp">
+                <TextView android:id="@+id/score" style="@style/Text.H1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="54sp" android:textColor="@color/paper" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:orientation="vertical">
+                    <com.example.peertayo_mobile.ui.ScoreDots android:id="@+id/dots" android:layout_width="wrap_content" android:layout_height="19dp" />
+                    <TextView android:id="@+id/from" style="@style/Text.OnBlue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/noAverage" style="@style/Text.OnBlue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+        </LinearLayout>
+        <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+            <TextView style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Coming up" android:layout_marginBottom="12dp" />
+            <LinearLayout android:id="@+id/dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:id="@+id/noDates" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="No deadlines." />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/said" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap" android:paddingBottom="10dp">
+            <TextView style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="What they said" android:layout_marginBottom="12dp" />
+            <LinearLayout android:id="@+id/saidRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:id="@+id/saidAll" style="@style/Text.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Read all comments" />
+        </LinearLayout>
     </LinearLayout>
-    </ScrollView>
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

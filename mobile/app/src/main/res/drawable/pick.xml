@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A card or chip that turns blue when it's the chosen one -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="160" android:exitFadeDuration="160">
+    <item android:state_selected="true"><shape><solid android:color="@color/accent" /><corners android:radius="20dp" /></shape></item>
+    <item android:state_pressed="true"><shape><solid android:color="@color/accent_tint" /><corners android:radius="20dp" /></shape></item>
+    <item><shape><solid android:color="@color/paper" /><corners android:radius="20dp" /></shape></item>
+</selector>

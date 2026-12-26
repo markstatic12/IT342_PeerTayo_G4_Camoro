@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="14dp" android:background="@drawable/round_ground">
+    <FrameLayout android:layout_width="36dp" android:layout_height="36dp" android:id="@+id/dot">
+        <TextView android:id="@+id/number" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:textColor="@color/accent_dark" />
+        <ImageView android:id="@+id/check" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ph_check" android:visibility="gone" android:contentDescription="Done" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:orientation="vertical">
+        <TextView android:id="@+id/title" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/note" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="15sp" />
+        <TextView android:id="@+id/link" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="8dp" android:paddingBottom="4dp" android:textColor="@color/paper" />
+    </LinearLayout>
+</LinearLayout>

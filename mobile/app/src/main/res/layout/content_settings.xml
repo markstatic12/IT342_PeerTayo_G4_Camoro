@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+    <com.example.peertayo_mobile.ui.PanelView android:id="@id/guideDetails" android:layout_width="match_parent" android:layout_height="wrap_content" app:panelIcon="@drawable/ph_user_circle" app:panelTone="0" app:panelTitle="Your details" app:panelSub="Your name appears on every form you’re part of.">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
+            <com.example.peertayo_mobile.ui.FieldView android:id="@+id/firstName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" app:fieldLabel="First name" app:fieldKind="name" app:fieldMax="100" />
+            <com.example.peertayo_mobile.ui.FieldView android:id="@+id/lastName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" app:fieldLabel="Last name" app:fieldKind="name" app:fieldMax="100" />
+        </LinearLayout>
+        <com.example.peertayo_mobile.ui.FieldView android:id="@+id/email" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:fieldLabel="Email" app:fieldKind="email" app:fieldHint="For signing in and reminders." />
+        <com.google.android.material.button.MaterialButton android:id="@+id/saveDetails" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
+    </com.example.peertayo_mobile.ui.PanelView>
+    <com.example.peertayo_mobile.ui.PanelView android:id="@id/guidePrefs" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:panelIcon="@drawable/ph_bell_fill" app:panelTone="1" app:panelTitle="Notifications" app:panelSub="Tell me here and by email when:">
+        <LinearLayout android:id="@+id/prefs" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <LinearLayout android:id="@+id/prefsFailed" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <TextView android:id="@+id/prefsWhy" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/prefsRetry" style="@style/Btn.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Try again" />
+        </LinearLayout>
+    </com.example.peertayo_mobile.ui.PanelView>
+    <com.example.peertayo_mobile.ui.PanelView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:panelIcon="@drawable/ph_lock_key" app:panelTone="2" app:panelTitle="Password" app:panelSub="If you sign in with Google, there’s nothing to change here.">
+        <com.example.peertayo_mobile.ui.FieldView android:id="@+id/current" android:layout_width="match_parent" android:layout_height="wrap_content" app:fieldLabel="Current password" app:fieldKind="password" />
+        <com.example.peertayo_mobile.ui.FieldView android:id="@+id/next" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:fieldLabel="New password" app:fieldKind="newPassword" app:fieldMax="100" app:fieldHint="At least 6 characters" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/savePassword" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
+    </com.example.peertayo_mobile.ui.PanelView>
+    <com.example.peertayo_mobile.ui.PanelView android:id="@+id/forms" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:panelIcon="@drawable/ph_clipboard_text_fill" app:panelTone="3" app:panelTitle="Your own forms" app:panelSub="For teaching a class or leading a group.">
+        <com.google.android.material.button.MaterialButton android:id="@+id/makeForm" style="@style/Btn.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Make a form" />
+    </com.example.peertayo_mobile.ui.PanelView>
+</LinearLayout>

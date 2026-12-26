@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Web: icon button = rgba(255,255,255,0.04) bg, radius 8px -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#0AFFFFFF" />
-    <corners android:radius="8dp" />
-</shape>

@@ -2,244 +2,168 @@ package com.example.peertayo_mobile.data.model
 
 import com.google.gson.annotations.SerializedName
 
-// ── Pending Evaluations ──────────────────────────────────────────────
+// Field names follow the server's JSON. Dates are local date-times without a zone, e.g. "2026-12-29T23:59:00".
 
-data class PendingEvaluationsResponse(
-    @SerializedName("evaluations") val evaluations: List<PendingEvaluation>
-)
+const val IDENTIFIED = "IDENTIFIED"
+const val ANONYMOUS = "ANONYMOUS"
 
+// ── To rate ──────────────────────────────────────────────────────────
+data class PendingEvaluationsResponse(val evaluations: List<PendingEvaluation>?)
+
+/** One person to rate on one form. The same form arrives once per person. */
 data class PendingEvaluation(
-    @SerializedName("id") val id: Long,
-    @SerializedName(value = "assignmentId", alternate = ["assignment_id"]) val assignmentId: Long? = null,
-    @SerializedName(value = "evaluationId", alternate = ["evaluation_id"]) val evaluationId: Long? = null,
-    @SerializedName("title") val title: String,
-    @SerializedName("description") val description: String?,
-    @SerializedName("evaluateeName") val evaluateeName: String,
-    @SerializedName("evaluateeId") val evaluateeId: Long,
-    @SerializedName("deadline") val deadline: String?,
-    @SerializedName("creatorName") val creatorName: String?,
-    @SerializedName("status") val status: String?,
-    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
-    @SerializedName("criteria") val criteria: List<Criterion>?
+    val id: Long,
+    val assignmentId: Long,
+    val title: String,
+    val deadline: String?,
+    val evaluateeName: String,
+    val creatorId: Long?,
+    val creatorName: String?,
+    val evaluationMode: String?,
+    val archived: Boolean = false
 )
 
-data class Criterion(
-    @SerializedName("id") val id: Long,
-    @SerializedName("name") val name: String,
-    @SerializedName("description") val description: String?
-)
+data class SubmitEvaluationRequest(val responses: List<RatingEntry>, val comment: String?)
 
-// ── Submit Evaluation ────────────────────────────────────────────────
+data class RatingEntry(val criteriaId: Int, val rating: Int)
 
-data class SubmitEvaluationRequest(
-    @SerializedName("responses") val responses: List<RatingEntry>,
-    @SerializedName("comment") val comment: String?
-)
-
-data class RatingEntry(
-    @SerializedName("criteriaId") val criteriaId: Long,
-    @SerializedName("rating") val rating: Int
-)
-
-// ── Submitted Summary ────────────────────────────────────────────────
-
-data class SubmittedSummary(
-    @SerializedName("totalSubmitted") val totalSubmitted: Int,
-    @SerializedName("submittedThisMonth") val submittedThisMonth: Int
-)
-
-// ── My Results ───────────────────────────────────────────────────────
-
-data class MyResultsResponse(
-    @SerializedName("results") val results: MyResults?
-)
+// ── My results ───────────────────────────────────────────────────────
+data class MyResultsResponse(val results: MyResults?)
 
 data class MyResults(
-    @SerializedName("overallAverage") val overallAverage: Double?,
-    @SerializedName("totalResponses") val totalResponses: Int?,
-    @SerializedName("questionAverages") val questionAverages: List<QuestionAverage>?,
-    @SerializedName("evaluations") val evaluations: List<EvaluationResultSummary>?,
-    @SerializedName("comments") val comments: List<String>?
+    val overallAverage: Double?,
+    val totalResponses: Int?,
+    val questionAverages: List<CriterionAverage>?,
+    val comments: List<String>?,
+    val evaluations: List<FormResult>?,
+    /** Forms with ratings about this person that nobody has released yet. */
+    val waiting: List<WaitingResult>?
 )
 
-data class QuestionAverage(
-    @SerializedName("criteriaId") val criteriaId: Long,
-    @SerializedName("criteriaName") val criteriaName: String?,
-    @SerializedName("average") val average: Double
+data class CriterionAverage(val criteriaId: Int, val average: Double)
+
+data class FormResult(
+    val evaluationId: Long,
+    val title: String,
+    val createdById: Long?,
+    val createdByName: String?,
+    val evaluationMode: String?,
+    val submittedAt: String?,
+    val responses: Int,
+    val overallAverage: Double?,
+    val criteriaAverages: List<CriterionAverage>?,
+    val comments: List<ReceivedComment>?,
+    val archived: Boolean = false
 )
 
-data class EvaluationResultSummary(
-    @SerializedName("evaluationId") val evaluationId: Long,
-    @SerializedName("title") val title: String,
-    @SerializedName("createdByName") val createdByName: String?,
-    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
-    @SerializedName("overallAverage") val overallAverage: Double?,
-    @SerializedName("totalResponses") val totalResponses: Int?,
-    @SerializedName("submittedAt") val submittedAt: String?,
-    @SerializedName("questionAverages") val questionAverages: List<QuestionAverage>?,
-    @SerializedName("comments") val comments: List<String>?,
-    @SerializedName("archived") val archived: Boolean = false
-)
+data class ReceivedComment(val evaluatorName: String?, val comment: String?, val submittedAt: String?)
 
-// ── Completed Forms ──────────────────────────────────────────────────
+data class WaitingResult(val evaluationId: Long, val title: String, val createdById: Long?)
 
-data class CompletedFormsEnvelope(
-    @SerializedName("completed") val completed: CompletedFormsResponse?
-)
+// ── Submitted ────────────────────────────────────────────────────────
+data class CompletedFormsEnvelope(val completed: CompletedForms?)
 
-data class CompletedFormsResponse(
-    @SerializedName("totalSubmitted") val totalSubmitted: Int? = null,
-    @SerializedName("submittedThisMonth") val submittedThisMonth: Int? = null,
-    @SerializedName("avgScoreGiven") val avgScoreGiven: Double? = null,
-    @SerializedName("forms") val forms: List<CompletedForm>? = null
-)
+data class CompletedForms(val totalSubmitted: Int = 0, val forms: List<CompletedForm>? = null)
 
 data class CompletedForm(
-    @SerializedName("evaluationId") val evaluationId: Long,
-    @SerializedName("title") val title: String,
-    @SerializedName("creatorName") val creatorName: String?,
-    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
-    @SerializedName("submittedAt") val submittedAt: String?,
-    @SerializedName("totalEvaluatees") val totalEvaluatees: Int?,
-    @SerializedName("archived") val archived: Boolean = false,
-    @SerializedName("evaluatees") val evaluatees: List<CompletedEvaluatee>?
-) {
-    val id: Long get() = evaluationId
-    val evaluateeName: String
-        get() {
-            val names = evaluatees.orEmpty().mapNotNull { it.evaluateeName.takeIf(String::isNotBlank) }
-            return when {
-                names.isEmpty() -> "No evaluatees"
-                names.size == 1 -> names.first()
-                else -> "${names.first()} +${names.size - 1} more"
-            }
-        }
-}
+    val evaluationId: Long,
+    val title: String,
+    val creatorId: Long?,
+    val creatorName: String?,
+    val evaluationMode: String?,
+    val submittedAt: String?,
+    val archived: Boolean = false,
+    val evaluatees: List<CompletedEvaluatee>?
+)
 
 data class CompletedEvaluatee(
-    @SerializedName("assignmentId") val assignmentId: Long,
-    @SerializedName("evaluateeName") val evaluateeName: String,
-    @SerializedName("submittedAt") val submittedAt: String?,
-    @SerializedName("comment") val comment: String?,
-    @SerializedName("criteria") val criteria: List<CompletedCriterion>?
+    val assignmentId: Long,
+    val evaluateeName: String,
+    val comment: String?,
+    val criteria: List<CompletedCriterion>?
 )
 
-data class CompletedCriterion(
-    @SerializedName("criteriaId") val criteriaId: Long?,
-    @SerializedName("criteriaName") val criteriaName: String?,
-    @SerializedName("criteriaDescription") val criteriaDescription: String?,
-    @SerializedName("rating") val rating: Int?
-)
+data class CompletedCriterion(val criteriaId: Int, val rating: Int)
 
-// ── Created Evaluations (Facilitator) ────────────────────────────────
-
-data class CreatedEvaluationsResponse(
-    @SerializedName("evaluations") val evaluations: List<CreatedEvaluation>
-)
+// ── Forms this person made ───────────────────────────────────────────
+data class CreatedEvaluationsResponse(val evaluations: List<CreatedEvaluation>?)
 
 data class CreatedEvaluation(
-    @SerializedName("id") val id: Long,
-    @SerializedName("title") val title: String,
-    @SerializedName("description") val description: String?,
-    @SerializedName("deadline") val deadline: String?,
-    @SerializedName("status") val status: String?,
-    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
-    @SerializedName("evaluatorCount") val evaluatorCount: Int?,
-    @SerializedName("evaluateeCount") val evaluateeCount: Int?,
-    @SerializedName("submissionCount") val submissionCount: Int?,
-    @SerializedName("totalExpectedSubmissions") val totalExpectedSubmissions: Int?,
-    @SerializedName("roleUpgraded") val roleUpgraded: Boolean?,
-    @SerializedName("permanentlyClosed") val permanentlyClosed: Boolean?
+    val id: Long,
+    val title: String,
+    val description: String?,
+    val deadline: String?,
+    val status: String?,
+    val evaluationMode: String?,
+    /** Ratings in out of ratings expected, as "2/6". */
+    val submissionProgress: String?,
+    val submissionCount: Int = 0,
+    val permanentlyClosed: Boolean = false,
+    val resultsReleased: Boolean? = null
 )
 
 data class CreateEvaluationRequest(
-    @SerializedName("title") val title: String,
-    @SerializedName("description") val description: String?,
-    @SerializedName("deadline") val deadline: String,
-    @SerializedName("evaluationMode") val evaluationMode: String,
-    @SerializedName("evaluatorIds") val evaluatorIds: List<Long>,
-    @SerializedName("evaluateeIds") val evaluateeIds: List<Long>
+    val title: String,
+    val description: String,
+    val deadline: String,
+    val evaluationMode: String,
+    val evaluatorIds: List<Long>,
+    val evaluateeIds: List<Long>
 )
 
-data class CreateEvaluationResponse(
-    @SerializedName("evaluation") val evaluation: CreatedEvaluation?
+data class UpdateEvaluationRequest(
+    val title: String,
+    val description: String,
+    val deadline: String,
+    val evaluationMode: String? = null,
+    val status: String? = null
 )
 
-data class EvaluationResultsResponse(
-    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
-    @SerializedName("evaluatorIdentitiesVisible") val evaluatorIdentitiesVisible: Boolean = false,
-    @SerializedName("evaluatees") val evaluatees: List<EvaluateeResult>?
-)
+data class EvaluationResponse(val evaluation: CreatedEvaluation?)
+
+data class ParticipantsResponse(val evaluators: List<UserResponse>?, val evaluatees: List<UserResponse>?)
+
+// ── Results of one form, for the person who made it ──────────────────
+data class EvaluationResultsResponse(val evaluationMode: String?, val evaluatees: List<EvaluateeResult>?)
 
 data class EvaluateeResult(
-    @SerializedName("userId", alternate = ["evaluateeId", "id"]) val userId: Long,
-    @SerializedName("name", alternate = ["evaluateeName", "displayName"]) val name: String?,
-    @SerializedName("submittedResponses", alternate = ["responsesReceived"]) val submittedResponses: Int?,
-    @SerializedName("totalResponses", alternate = ["expectedResponses"]) val totalResponses: Int?,
-    @SerializedName("overallAverage", alternate = ["average"]) val overallAverage: Double?,
-    @SerializedName("submissions", alternate = ["responses", "evaluators"]) val submissions: List<EvaluateeSubmission>?
-)
-
-data class EvaluateeSubmission(
-    @SerializedName("overallAverage", alternate = ["average"]) val overallAverage: Double?,
-    @SerializedName("submittedAt", alternate = ["submitted"]) val submittedAt: String?
+    val userId: Long,
+    val evaluateeName: String,
+    val overallAverage: Double?,
+    val submittedResponses: Int = 0,
+    val totalResponses: Int = 0,
+    val criteriaAverages: List<CriterionAverage>?
 )
 
 data class EvaluateeSubmissionsResponse(
-    @SerializedName("evaluators") val evaluators: List<EvaluatorSubmission>?,
-    @SerializedName("evaluateeName") val evaluateeName: String?,
-    @SerializedName("evaluationMode") val evaluationMode: String? = "ANONYMOUS",
-    @SerializedName("evaluatorIdentitiesVisible") val evaluatorIdentitiesVisible: Boolean = false,
-    @SerializedName("submittedCount") val submittedCount: Int?,
-    @SerializedName("totalCount") val totalCount: Int?
+    val evaluateeName: String?,
+    val evaluatorIdentitiesVisible: Boolean = false,
+    val submittedCount: Int = 0,
+    val totalCount: Int = 0,
+    val overallAverage: Double?,
+    val criteriaAverages: List<CriterionAverage>?,
+    val comments: List<ReceivedComment>?,
+    val evaluators: List<EvaluatorSubmission>?
 )
 
 data class EvaluatorSubmission(
-    @SerializedName("evaluatorId") val evaluatorId: Long,
-    @SerializedName("evaluatorName") val evaluatorName: String,
-    @SerializedName("submitted") val submitted: Boolean,
-    @SerializedName("overallAverage") val overallAverage: Double?,
-    @SerializedName("criteriaRatings") val criteriaRatings: List<CriteriaRating>?,
-    @SerializedName("comment") val comment: String?
+    val evaluatorName: String?,
+    val submitted: Boolean,
+    val overallAverage: Double?,
+    val criteriaRatings: List<CriterionScore>?
 )
 
-data class CriteriaRating(
-    @SerializedName("criteriaId") val criteriaId: Long?,
-    @SerializedName("criteriaName") val criteriaName: String?,
-    @SerializedName("score") val score: Double?
-)
+data class CriterionScore(val criteriaId: Int, val score: Double)
 
-// ── User Search ──────────────────────────────────────────────────────
+// ── People and notifications ─────────────────────────────────────────
+data class UserSearchResponse(val users: List<UserResponse>?)
 
-data class UserSearchResponse(
-    @SerializedName("users") val users: List<UserResponse>?
-)
-
-// ── Promote to Facilitator ───────────────────────────────────────────
-
-data class PromoteResponse(
-    @SerializedName("user") val user: UserResponse?
-)
-
-// ── Notification ─────────────────────────────────────────────────────
+data class NotificationsResponse(val notifications: List<NotificationItem>?)
 
 data class NotificationItem(
-    val id: Long = 0,
+    val id: Long,
     val message: String,
-    val type: String,
-    @SerializedName("createdAt") val createdAt: String? = null,
+    val type: String?,
+    val createdAt: String?,
     @SerializedName("isRead") val isRead: Boolean = false
-) {
-    val timeAgo: String get() {
-        if (createdAt == null) return "Just now"
-        return try {
-            val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.getDefault())
-            val date = fmt.parse(createdAt) ?: return "Just now"
-            val diff = System.currentTimeMillis() - date.time
-            val hours = diff / (1000 * 60 * 60)
-            if (hours > 24) "${hours / 24}d ago"
-            else if (hours > 0) "${hours}h ago"
-            else "Just now"
-        } catch(e: Exception) { createdAt }
-    }
-}
+)

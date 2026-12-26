@@ -1,254 +1,132 @@
 package com.example.peertayo_mobile.settings
 
-import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.peertayo_mobile.R
-import com.example.peertayo_mobile.landing.LandingActivity
-import com.example.peertayo_mobile.data.api.RetrofitClient
-import com.example.peertayo_mobile.data.local.SessionManager
+import com.example.peertayo_mobile.dashboard.offerToMakeForms
+import com.example.peertayo_mobile.data.model.AuthResponse
 import com.example.peertayo_mobile.data.model.ChangePasswordRequest
 import com.example.peertayo_mobile.data.model.NotificationPreferences
 import com.example.peertayo_mobile.data.model.UpdateProfileRequest
 import com.example.peertayo_mobile.data.repository.EvaluationRepository
-import com.example.peertayo_mobile.databinding.ActivitySettingsBinding
+import com.example.peertayo_mobile.databinding.ContentSettingsBinding
+import com.example.peertayo_mobile.ui.*
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.launch
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsViewModel : ViewModel() {
+    private val repository = EvaluationRepository()
+    private val _prefs = MutableLiveData<Load<NotificationPreferences>>()
+    val prefs: LiveData<Load<NotificationPreferences>> = _prefs
+    /** What is being saved right now: "details", "password", or nothing. */
+    val busy = MutableLiveData<String?>()
 
-    private lateinit var binding: ActivitySettingsBinding
-    private lateinit var sessionManager: SessionManager
-    private lateinit var repository: EvaluationRepository
+    init { loadPrefs() }
+
+    fun loadPrefs() = viewModelScope.launch {
+        _prefs.value = Load.Waiting
+        val result = repository.getPreferences()
+        _prefs.value = result.getOrNull()?.let { Load.Ready(it) } ?: Load.Failed(result.exceptionOrNull()?.message ?: "Check your connection, then try again.")
+    }
+
+    fun savePrefs(next: NotificationPreferences, onFailed: (String) -> Unit) = viewModelScope.launch {
+        val before = _prefs.value
+        _prefs.value = Load.Ready(next)
+        repository.updatePreferences(next).onFailure { _prefs.value = before!!; onFailed(it.message.orEmpty()) }
+    }
+
+    fun saveDetails(request: UpdateProfileRequest, onDone: (Result<AuthResponse?>) -> Unit) = run("details", { repository.updateProfile(request) }, onDone)
+    fun savePassword(request: ChangePasswordRequest, onDone: (Result<Any?>) -> Unit) = run("password", { repository.changePassword(request) }, onDone)
+
+    private fun <T> run(what: String, work: suspend () -> Result<T>, onDone: (Result<T>) -> Unit) = viewModelScope.launch {
+        busy.value = what
+        val result = work()
+        busy.value = null
+        onDone(result)
+    }
+}
+
+class SettingsActivity : ScreenActivity() {
+    override val guideId = "settings"
+    private lateinit var ui: ContentSettingsBinding
+    private val viewModel: SettingsViewModel by vm()
+
+    private class Pref(val label: String, val maker: Boolean = false, val read: (NotificationPreferences) -> Boolean, val write: NotificationPreferences.(Boolean) -> NotificationPreferences)
+
+    private val prefs = listOf(
+        Pref("Someone sends me a form", read = { it.evaluationAssigned }) { copy(evaluationAssigned = it) },
+        Pref("A deadline is close and I still have people to rate", read = { it.deadlineReminder }) { copy(deadlineReminder = it) },
+        Pref("My results are released", read = { it.resultsPublished }) { copy(resultsPublished = it) },
+        Pref("My form was sent", maker = true, read = { it.formCreated }) { copy(formCreated = it) },
+        Pref("Someone submits a rating on my form", maker = true, read = { it.submissionReceived }) { copy(submissionReceived = it) },
+        Pref("News about PeerTayo itself", read = { it.systemAnnouncements }) { copy(systemAnnouncements = it) }
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivitySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        frame.heading.text = "Settings"
+        ui = ContentSettingsBinding.inflate(layoutInflater).also { content(it.root) }
+        ui.firstName.value = session.getFirstName(); ui.lastName.value = session.getLastName(); ui.email.value = session.getEmail()
+        listOf(ui.firstName, ui.lastName, ui.email, ui.current, ui.next).forEach { it.onChange { showButtons() } }
+        ui.saveDetails.setOnClickListener { saveDetails() }
+        ui.savePassword.setOnClickListener { savePassword() }
+        ui.makeForm.setOnClickListener { offerToMakeForms() }
+        ui.prefsRetry.setOnClickListener { viewModel.loadPrefs() }
+        viewModel.busy.observe(this) { showButtons() }
+        showButtons()
 
-        sessionManager = SessionManager(this)
-        repository = EvaluationRepository(RetrofitClient.evaluationApi)
-
-        setupToolbar()
-        setupUI()
-        setupClickListeners()
-        fetchData()
-    }
-
-    private fun setupToolbar() {
-        binding.btnBack.setOnClickListener { finish() }
-    }
-
-    private fun setupUI() {
-        val name = sessionManager.getFullName().ifEmpty { "User" }
-        binding.tvFullNameHeader.text = name
-        binding.tvInitial.text = name.take(1).uppercase()
-        
-        val roles = sessionManager.getRole()
-        binding.tvRoleHeader.text = roles.uppercase()
-        binding.tvActiveRole.text = roles.uppercase()
-        
-        updatePermissionsList(roles)
-        
-        binding.etFirstName.setText(sessionManager.getFirstName())
-        binding.etLastName.setText(sessionManager.getLastName())
-        binding.etEmail.setText(sessionManager.getEmail())
-
-        // Setup Toggles (Web/Mobile Consistency)
-        binding.toggleNewEval.tvToggleTitle.text = "Evaluation Assignments"
-        binding.toggleNewEval.tvToggleDesc.text = "Get in-app and email alerts when you are assigned as an evaluator"
-        
-        binding.toggleDeadline.tvToggleTitle.text = "Deadline Reminders"
-        binding.toggleDeadline.tvToggleDesc.text = "Receive in-app and email reminders for evaluation deadlines"
-        
-        binding.toggleResults.tvToggleTitle.text = "Results Published"
-        binding.toggleResults.tvToggleDesc.text = "In-app and email alerts when evaluation results are available"
-        
-        binding.toggleSystem.tvToggleTitle.text = "System Announcements"
-        binding.toggleSystem.tvToggleDesc.text = "Critical in-app and email updates about PeerTayo"
-    }
-
-    private fun fetchData() {
-        lifecycleScope.launch {
-            // Profile
-            repository.getProfile().onSuccess { profile ->
-                profile?.let {
-                    binding.etFirstName.setText(it.firstName)
-                    binding.etLastName.setText(it.lastName)
-                    binding.etEmail.setText(it.email)
-                    binding.tvFullNameHeader.text = it.fullName
-                    binding.tvInitial.text = it.firstName.take(1).uppercase()
-                    
-                    // Web Parity: Disable password change for Google accounts
-                    if (it.provider == "GOOGLE") {
-                        binding.btnChangePassword.isEnabled = false
-                        binding.btnChangePassword.alpha = 0.5f
-                        binding.tvSecuritySubtitle.visibility = View.VISIBLE
-                        binding.tvSecuritySubtitle.text = "Your account uses Google sign-in. Password management is handled by Google."
-                    }
-                    
-                    sessionManager.saveUser(it.firstName, it.lastName, it.email)
-                }
-            }.onFailure {
-                Toast.makeText(this@SettingsActivity, "Failed to load profile", Toast.LENGTH_SHORT).show()
-            }
-
-            // Preferences
-            repository.getPreferences().onSuccess { prefs ->
-                prefs?.let {
-                    binding.toggleNewEval.switchAction.isChecked = it.evaluationAssigned
-                    binding.toggleDeadline.switchAction.isChecked = it.deadlineReminder
-                    binding.toggleResults.switchAction.isChecked = it.resultsPublished
-                    binding.toggleSystem.switchAction.isChecked = it.systemAnnouncements
-                }
+        val mine = prefs.filter { session.isFacilitator() || !it.maker }
+        mine.forEach { ui.prefs.addView(layoutInflater.inflate(R.layout.item_pref, ui.prefs, false).apply { (this as MaterialSwitch).text = it.label }) }
+        viewModel.prefs.observe(this) { state ->
+            val ready = (state as? Load.Ready)?.data
+            ui.prefs.isVisible = state !is Load.Failed
+            ui.prefsFailed.isVisible = state is Load.Failed
+            if (state is Load.Failed) ui.prefsWhy.text = "We couldn’t load your notification choices. ${state.why}"
+            ui.prefs.children.forEachIndexed { i, view ->
+                view as MaterialSwitch
+                view.isEnabled = ready != null
+                ready ?: return@forEachIndexed
+                view.setOnClickListener(null)
+                view.isChecked = mine[i].read(ready)
+                view.setOnClickListener { viewModel.savePrefs(mine[i].write(ready, view.isChecked)) { why -> toast(why, error = true) } }
             }
         }
     }
 
-    private fun setupClickListeners() {
-        binding.btnSaveChanges.setOnClickListener {
-            handleUpdateProfile()
-        }
+    override fun onResume() { super.onResume(); ui.forms.isVisible = !session.isFacilitator() }
 
-        binding.btnDiscard.setOnClickListener {
-            fetchData() // Reset
-        }
+    private fun details() = UpdateProfileRequest(ui.firstName.value.trim(), ui.lastName.value.trim(), ui.email.value.trim())
 
-        binding.btnSavePrefs.setOnClickListener {
-            handleUpdatePreferences()
-        }
+    private fun showButtons() {
+        val busy = viewModel.busy.value
+        ui.saveDetails.setBusy(busy == "details", if (busy == "details") "Saving" else "Save details")
+        ui.savePassword.setBusy(busy == "password", if (busy == "password") "Changing" else "Change password")
+        if (busy != null) return
+        ui.saveDetails.isEnabled = details() != UpdateProfileRequest(session.getFirstName(), session.getLastName(), session.getEmail())
+        ui.savePassword.isEnabled = ui.current.value.isNotEmpty() && ui.next.value.isNotEmpty()
+    }
 
-        binding.btnChangePassword.setOnClickListener {
-            showChangePasswordSheet()
-        }
-
-        binding.btnLogout.setOnClickListener {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("Sign Out")
-                .setMessage("Are you sure you want to sign out of PeerTayo?")
-                .setPositiveButton("Sign Out") { _, _ ->
-                    sessionManager.clearSession()
-                    Toast.makeText(this, "Signed out successfully", Toast.LENGTH_SHORT).show()
-                    val intent = Intent(this, LandingActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                    finish()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+    private fun saveDetails() {
+        val next = details()
+        if (next.firstName.isEmpty()) return ui.firstName.say("Enter your first name.")
+        if (next.lastName.isEmpty()) return ui.lastName.say("Enter your last name.")
+        if (next.email.isEmpty()) return ui.email.say("Enter your email.")
+        currentFocus?.hideKeyboard()
+        viewModel.saveDetails(next) { result ->
+            result.onSuccess { auth -> auth?.let(session::save); showButtons(); toast("Your details are saved") }.onFailure { ui.email.say(it.message) }
         }
     }
 
-    private fun showChangePasswordSheet() {
-        val bottomSheet = com.google.android.material.bottomsheet.BottomSheetDialog(this)
-        val view = layoutInflater.inflate(R.layout.layout_change_password, null)
-        bottomSheet.setContentView(view)
-
-        val btnSubmit = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSubmitPassword)
-        val etCurrent = view.findViewById<android.widget.EditText>(R.id.etCurrentPassword)
-        val etNew = view.findViewById<android.widget.EditText>(R.id.etNewPassword)
-        val etConfirm = view.findViewById<android.widget.EditText>(R.id.etConfirmPassword)
-
-        btnSubmit.setOnClickListener {
-            val current = etCurrent.text.toString()
-            val new = etNew.text.toString()
-            val confirm = etConfirm.text.toString()
-
-            if (current.isEmpty() || new.isEmpty() || confirm.isEmpty()) {
-                Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (new != confirm) {
-                Toast.makeText(this, "New passwords do not match", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (new.length < 8) {
-                Toast.makeText(this, "Password must be at least 8 characters", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            btnSubmit.isEnabled = false
-            btnSubmit.text = "Updating…"
-
-            lifecycleScope.launch {
-                val result = repository.changePassword(ChangePasswordRequest(current, new))
-                result.onSuccess {
-                    Toast.makeText(this@SettingsActivity, "Password updated successfully!", Toast.LENGTH_SHORT).show()
-                    bottomSheet.dismiss()
-                }.onFailure { e ->
-                    Toast.makeText(this@SettingsActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
-                    btnSubmit.isEnabled = true
-                    btnSubmit.text = "Update Password"
-                }
-            }
-        }
-        bottomSheet.show()
-    }
-
-    private fun handleUpdateProfile() {
-        val first = binding.etFirstName.text.toString()
-        val last = binding.etLastName.text.toString()
-        val email = binding.etEmail.text.toString()
-        
-        if (first.isEmpty() || last.isEmpty() || email.isEmpty()) return
-
-        lifecycleScope.launch {
-            val result = repository.updateProfile(UpdateProfileRequest(first, last, email))
-            result.onSuccess {
-                Toast.makeText(this@SettingsActivity, "Profile updated", Toast.LENGTH_SHORT).show()
-                sessionManager.saveUser(first, last, email)
-                binding.tvFullNameHeader.text = "$first $last"
-                binding.tvInitial.text = first.take(1).uppercase()
-            }.onFailure {
-                Toast.makeText(this@SettingsActivity, "Update failed", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun handleUpdatePreferences() {
-        val prefs = NotificationPreferences(
-            evaluationAssigned = binding.toggleNewEval.switchAction.isChecked,
-            deadlineReminder = binding.toggleDeadline.switchAction.isChecked,
-            resultsPublished = binding.toggleResults.switchAction.isChecked,
-            systemAnnouncements = binding.toggleSystem.switchAction.isChecked
-        )
-        lifecycleScope.launch {
-            val result = repository.updatePreferences(prefs)
-            result.onSuccess {
-                Toast.makeText(this@SettingsActivity, "In-app and email preferences synced", Toast.LENGTH_SHORT).show()
-            }.onFailure {
-                Toast.makeText(this@SettingsActivity, "Failed to sync preferences", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun updatePermissionsList(roleString: String) {
-        binding.permissionsContainer.removeAllViews()
-        val roles = roleString.split(",").map { it.trim().uppercase() }
-        
-        roles.forEach { role ->
-            val view = layoutInflater.inflate(R.layout.item_permission_badge, binding.permissionsContainer, false)
-            val title = view.findViewById<TextView>(R.id.tvPermTitle)
-            val desc = view.findViewById<TextView>(R.id.tvPermDesc)
-            
-            when (role) {
-                "RESPONDENT" -> {
-                    title.text = "Respondent Access"
-                    desc.text = "Full access to evaluate peers, view received feedback, and track performance results."
-                }
-                "FACILITATOR" -> {
-                    title.text = "Facilitator Access"
-                    desc.text = "Ability to create forms, manage evaluation cycles, and view team-wide analytics."
-                }
-                "ADMIN" -> {
-                    title.text = "Administrator Access"
-                    desc.text = "Global system control, user management, and advanced configuration settings."
-                }
-            }
-            binding.permissionsContainer.addView(view)
+    private fun savePassword() {
+        if (ui.next.value.length < 6) return ui.next.say("Use at least 6 characters.")
+        currentFocus?.hideKeyboard()
+        viewModel.savePassword(ChangePasswordRequest(ui.current.value, ui.next.value)) { result ->
+            result.onSuccess { ui.current.value = ""; ui.next.value = ""; toast("Password changed") }.onFailure { ui.current.say(it.message) }
         }
     }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools">
+    <TextView android:id="@+id/fieldLabel" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <EditText android:id="@+id/fieldInput" style="@style/Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical" android:background="@drawable/input" android:saveEnabled="false" />
+        <ImageView android:id="@+id/fieldEye" style="@style/IconButton" android:layout_gravity="end|center_vertical" android:layout_marginEnd="2dp" android:src="@drawable/ph_eye" app:tint="@color/ink_3" android:contentDescription="Show password" android:visibility="gone" />
+    </FrameLayout>
+    <TextView android:id="@+id/fieldNote" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:accessibilityLiveRegion="polite" />
+</merge>

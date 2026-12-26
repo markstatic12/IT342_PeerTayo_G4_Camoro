@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="250dp" android:layout_height="wrap_content" android:minHeight="68dp" android:gravity="center_vertical" android:padding="12dp" android:background="@drawable/pick" android:elevation="2dp" android:outlineSpotShadowColor="#66143070">
+    <com.example.peertayo_mobile.ui.TileIcon android:id="@+id/icon" android:layout_width="40dp" android:layout_height="40dp" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/title" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="@color/pick_text" android:duplicateParentState="true" />
+        <TextView android:id="@+id/note" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/pick_text_2" android:duplicateParentState="true" />
+    </LinearLayout>
+    <TextView android:id="@+id/score" style="@style/Text.H2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/pick_text" android:duplicateParentState="true" />
+</LinearLayout>

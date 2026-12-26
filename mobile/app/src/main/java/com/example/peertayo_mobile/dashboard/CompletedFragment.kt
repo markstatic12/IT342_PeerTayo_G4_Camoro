@@ -1,173 +1,120 @@
 package com.example.peertayo_mobile.dashboard
 
-import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.LinearLayoutManager
+import android.widget.LinearLayout
+import androidx.core.view.isVisible
 import com.example.peertayo_mobile.R
-import com.example.peertayo_mobile.data.api.RetrofitClient
-import com.example.peertayo_mobile.data.repository.EvaluationRepository
+import com.example.peertayo_mobile.data.model.CompletedEvaluatee
+import com.example.peertayo_mobile.data.model.CompletedForm
+import com.example.peertayo_mobile.data.model.IDENTIFIED
 import com.example.peertayo_mobile.databinding.FragmentCompletedBinding
+import com.example.peertayo_mobile.databinding.ItemGivenPersonBinding
+import com.example.peertayo_mobile.databinding.ItemPickerBinding
+import com.example.peertayo_mobile.shared.*
+import com.example.peertayo_mobile.ui.*
 
-/**
- * CompletedFragment — GAP-03 fix.
- *
- * Migrated from a raw coroutine call to CompletedViewModel (proper MVVM).
- * Added:
- * - Search bar wired to CompletedViewModel.search()
- * - Filter tabs (All / This Week) wired to CompletedViewModel.filter()
- * - Correct stat labels: Total Submitted / This Month / Avg Given
- */
-class CompletedFragment : Fragment() {
+/** The ratings this person gave, to look back at. */
+class CompletedFragment : PageFragment<CompletedData>(R.layout.fragment_completed) {
+    override val viewModel: CompletedViewModel by activityVm()
+    override val what = "your submitted forms"
+    private lateinit var ui: FragmentCompletedBinding
 
-    private var _binding: FragmentCompletedBinding? = null
-    private val binding get() = _binding!!
-    private lateinit var viewModel: CompletedViewModel
-    private lateinit var adapter: CompletedAdapter
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentCompletedBinding.inflate(inflater, container, false)
-        return binding.root
+    override fun bind(view: View) {
+        ui = FragmentCompletedBinding.bind(view)
+        ui.search.placeholder = "Find a form"
+        ui.search.onChange { viewModel.data?.let(::showForms) }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        setupViewModel()
-        setupRecyclerView()
-        setupSearch()
-        setupFilterTabs()
-        setupArchivedToggle()
-        setupSwipeRefresh()
-        observeViewModel()
-    }
+    override fun showContent(visible: Boolean) { ui.content.isVisible = visible; ui.sub.isVisible = visible }
 
-    private fun setupViewModel() {
-        val repository = EvaluationRepository(RetrofitClient.evaluationApi)
-        val factory = object : ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return CompletedViewModel(repository) as T
-            }
+    private fun scores(person: CompletedEvaluatee): Scores = person.criteria.orEmpty().associate { it.criteriaId to it.rating.toDouble() }
+
+    override fun render(data: CompletedData) {
+        val all = data.completed.forms.orEmpty()
+        val archived = all.count { it.archived }
+        val total = data.completed.totalSubmitted
+        ui.sub.showText(if (total > 0) "You’ve submitted ${plural(total, "rating")}. Ratings can’t be changed once they’re in." else null)
+        if (archived == 0) viewModel.showArchived = false
+        ui.tabs.isVisible = archived > 0
+        ui.tabs.show(listOf("Submitted ${all.size - archived}", "Archived $archived"), if (viewModel.showArchived) 1 else 0) {
+            viewModel.showArchived = it == 1
+            showForms(data)
+            ui.given.fadeIn()
         }
-        viewModel = ViewModelProvider(this, factory)[CompletedViewModel::class.java]
+        ui.search.isVisible = all.size > 3
+        showForms(data)
     }
 
-    private fun setupRecyclerView() {
-        adapter = CompletedAdapter(
-            onArchiveClick = { form -> viewModel.toggleArchive(form) },
-            onDeleteClick = { form -> showDeleteConfirm(form) }
-        )
-        binding.rvCompleted.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvCompleted.adapter = adapter
-    }
+    private fun showForms(data: CompletedData) {
+        val q = ui.search.query.lowercase()
+        val shown = data.completed.forms.orEmpty().filter { it.archived == viewModel.showArchived && it.title.lowercase().contains(q) }
+        val picked = shown.firstOrNull { it.evaluationId == viewModel.pickedId } ?: shown.firstOrNull()
 
-    private fun setupSwipeRefresh() {
-        binding.swipeRefresh.setOnRefreshListener {
-            viewModel.loadCompleted()
-        }
-    }
-
-    /** Live search against evaluatee name + form title */
-    private fun setupSearch() {
-        binding.etSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                viewModel.search(s?.toString() ?: "")
-            }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
-    }
-
-    /** Filter tabs: All / This Week — matches web MyCompletedFormsPage tabs */
-    private fun setupFilterTabs() {
-        val pills = listOf(
-            binding.filterAll      to "all",
-            binding.filterThisWeek to "week"
-        )
-        pills.forEach { (pill, type) ->
-            pill.setOnClickListener {
-                pills.forEach { (v, _) ->
-                    v.setTextColor(resources.getColor(R.color.text_secondary, null))
-                    v.setBackgroundResource(R.drawable.bg_filter_pill)
-                }
-                pill.setTextColor(resources.getColor(R.color.blue_primary, null))
-                pill.setBackgroundResource(R.drawable.bg_filter_pill_active)
-                viewModel.filter(type)
-            }
-        }
-    }
-
-    private fun setupArchivedToggle() {
-        binding.switchArchived.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setShowArchived(isChecked)
-        }
-    }
-
-    private fun showDeleteConfirm(form: com.example.peertayo_mobile.data.model.CompletedForm) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Delete completed form?")
-            .setMessage("This completed form will be permanently deleted. This cannot be undone.")
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Delete") { _, _ ->
-                viewModel.deleteCompleted(form)
-            }
-            .show()
-    }
-
-    private fun observeViewModel() {
-        viewModel.state.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                is CompletedState.Loading -> {
-                    if (!binding.swipeRefresh.isRefreshing) {
-                        binding.rvCompleted.visibility = View.GONE
-                        binding.progressBar.visibility = View.VISIBLE
-                    }
-                    binding.emptyState.visibility = View.GONE
-                }
-                is CompletedState.Success -> {
-                    binding.swipeRefresh.isRefreshing = false
-                    binding.progressBar.visibility = View.GONE
-                    if (state.forms.isEmpty()) {
-                        binding.rvCompleted.visibility = View.GONE
-                        binding.emptyState.visibility = View.VISIBLE
-                    } else {
-                        binding.rvCompleted.visibility = View.VISIBLE
-                        binding.emptyState.visibility = View.GONE
-                        adapter.submitList(state.forms)
-                    }
-                    // Stats aligned with web MyCompletedFormsPage:
-                    // tvSubmittedCount  = Total Submitted
-                    // tvEvaluateesCount = Submitted This Month
-                    // tvLastDate        = Avg Score Given
-                    binding.tvSubmittedCount.text  = state.totalSubmitted.toString()
-                    binding.tvEvaluateesCount.text = state.submittedThisMonth.toString()
-                    binding.tvLastDate.text        = state.avgScoreGiven
-                }
-                is CompletedState.Error -> {
-                    binding.swipeRefresh.isRefreshing = false
-                    binding.progressBar.visibility = View.GONE
-                    binding.rvCompleted.visibility = View.GONE
-                    binding.emptyState.visibility = View.VISIBLE
+        ui.pickerScroll.isVisible = shown.size > 1
+        ui.guidePicker.removeAllViews()
+        shown.forEach { form ->
+            ItemPickerBinding.inflate(layoutInflater, ui.guidePicker, true).apply {
+                title.text = form.title
+                maker.text = madeBy(session.getUserId(), form.creatorId, form.creatorName)
+                people.show(form.evaluatees.orEmpty().map { it.evaluateeName }, size = 25, ring = root.color(if (form == picked) R.color.accent else R.color.paper))
+                root.isSelected = form == picked
+                (root.layoutParams as LinearLayout.LayoutParams).marginEnd = root.dp(12)
+                root.setOnClickListener {
+                    val at = ui.pickerScroll.scrollX
+                    viewModel.pickedId = form.evaluationId; viewModel.personId = null
+                    showForms(data)
+                    ui.pickerScroll.post { ui.pickerScroll.scrollTo(at, 0) }
+                    ui.given.fadeIn()
                 }
             }
         }
+        ui.given.isVisible = picked != null
+        picked?.let { showGiven(it, data) }
+
+        ui.noMatch.isVisible = shown.isEmpty() && q.isNotEmpty()
+        ui.noMatch.text = "No forms match “${ui.search.query}”."
+        ui.guideEmpty.isVisible = shown.isEmpty() && q.isEmpty()
+        if (ui.guideEmpty.isVisible) {
+            if (viewModel.showArchived || data.completed.forms.orEmpty().isNotEmpty()) ui.guideEmpty.show("Everything is archived", "Open the other tab to see the rest.")
+            else ui.guideEmpty.show("Nothing submitted yet", "After you rate a groupmate, you can look back at what you gave them here.", action = "See who I need to rate") { shell.show(Tab.RATE) }
+        }
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.loadCompleted()
+    private fun showGiven(form: CompletedForm, data: CompletedData) {
+        val people = form.evaluatees.orEmpty()
+        ui.icon.form(form.evaluationId)
+        ui.title.text = form.title
+        ui.submittedOn.text = "Submitted ${formatDate(form.submittedAt)}, ${if (form.evaluationMode == IDENTIFIED) "with your name" else "without your name"}"
+
+        val left = data.left[form.evaluationId] ?: 0
+        ui.more.contentDescription = "Options for ${form.title}"
+        ui.more.setOnClickListener {
+            showMenu(ui.more, listOf(
+                if (form.archived) MenuLine(R.drawable.ph_tray_arrow_up, "Restore") { viewModel.move(form) }
+                else MenuLine(R.drawable.ph_archive, "Archive", wait = "Rate ${plural(left, "more person", "more people")} first".takeIf { left > 0 }) { viewModel.move(form) },
+                MenuLine(R.drawable.ph_trash, "Delete my ratings", danger = true) { askToDelete(form, left) }
+            ))
+        }
+
+        ui.guidePeople.removeAllViews()
+        fun showPerson(person: CompletedEvaluatee) {
+            people.forEachIndexed { i, p -> ui.guidePeople.getChildAt(i).isSelected = p == person }
+            ui.chart.show(scores(person), digits = 0)
+            ui.comment.text = person.comment?.ifBlank { null } ?: "You didn’t leave one."
+        }
+        people.forEach { p ->
+            ItemGivenPersonBinding.inflate(layoutInflater, ui.guidePeople, true).apply {
+                avatar.name = p.evaluateeName; name.text = p.evaluateeName; score.text = score(scores(p).values.toList().mean())
+                root.setOnClickListener { viewModel.personId = p.assignmentId; showPerson(p) }
+            }
+        }
+        (people.firstOrNull { it.assignmentId == viewModel.personId } ?: people.firstOrNull())?.let(::showPerson)
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+    private fun askToDelete(form: CompletedForm, left: Int) = requireContext().confirm(
+        "Delete your ratings for ${form.title}?",
+        "This removes what you gave ${plural(form.evaluatees.orEmpty().size, "person", "people")}, and their averages will change." +
+            (if (left > 0 || form.archived) "" else " To clear it from this page only, archive it instead.") + " Deleting can’t be undone.",
+        "Delete ratings", danger = true
+    ) { viewModel.delete(form) }
 }

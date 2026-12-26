@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools">
+    <LinearLayout android:id="@+id/bannerWords" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="22dp">
+        <TextView android:id="@+id/bannerTitle" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="29sp" />
+        <TextView android:id="@+id/bannerBody" style="@style/Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/bannerGo" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="50dp" android:layout_marginTop="14dp" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/bannerScene" android:layout_width="match_parent" android:layout_height="196dp">
+        <View android:id="@+id/bannerDisc" android:layout_width="280dp" android:layout_height="280dp" android:layout_gravity="top|center_horizontal" android:layout_marginTop="26dp" android:background="@drawable/disc" />
+        <com.example.peertayo_mobile.dashboard.ConfettiView android:id="@+id/bannerConfetti" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <ImageView android:id="@+id/bannerPerson" android:layout_width="210dp" android:layout_height="200dp" android:layout_gravity="bottom|center_horizontal" android:scaleType="fitEnd" android:layout_marginBottom="-3dp" android:importantForAccessibility="no" />
+        <LinearLayout android:id="@+id/bannerMate1" style="@style/Mate" android:layout_marginStart="12dp" android:layout_marginTop="92dp" />
+        <LinearLayout android:id="@+id/bannerMate2" style="@style/Mate" android:layout_gravity="end" android:layout_marginEnd="14dp" android:layout_marginTop="16dp" />
+        <LinearLayout android:id="@+id/bannerMate3" style="@style/Mate" android:layout_gravity="end" android:layout_marginEnd="14dp" android:layout_marginTop="122dp" />
+    </FrameLayout>
+</merge>

@@ -1,132 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/dashboardRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg_primary"
-    android:fitsSystemWindows="true">
-
-    <!-- ═══════════ TOP BAR — matches web topbar style ═══════════ -->
-    <LinearLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="12dp"
-        android:background="@color/bg_primary"
-        android:elevation="6dp">
-
-        <ImageView
-            android:id="@+id/ivLogo"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:src="@drawable/ic_peertayo_logo"
-            android:contentDescription="@string/brand_logo_description" />
-
-        <TextView
-            android:id="@+id/tvBrandName"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/app_name"
-            android:textColor="@color/text_primary"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:letterSpacing="-0.02"
-            android:layout_marginStart="9dp" />
-
-        <!-- Notification Bell -->
-        <FrameLayout
-            android:id="@+id/btnNotifications"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_icon_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_nav_notif"
-                app:tint="@color/text_secondary"
-                android:contentDescription="@string/notif_desc" />
-
-            <TextView
-                android:id="@+id/notifBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="2dp"
-                android:layout_marginEnd="2dp"
-                android:minWidth="14dp"
-                android:minHeight="14dp"
-                android:paddingHorizontal="4dp"
-                android:background="@drawable/bg_badge_red"
-                android:textColor="@color/white"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:gravity="center"
-                android:visibility="gone"
-                tools:text="16"
-                tools:visibility="visible" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/ground">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="62dp" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="14dp" android:background="@drawable/top_bar" android:elevation="4dp">
+        <include android:id="@+id/logo" layout="@layout/view_logo_white" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageButton android:id="@id/guide" style="@style/IconButton" android:src="@drawable/ph_question" app:tint="@color/paper" android:contentDescription="Explain this screen" />
+        <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:layout_marginEnd="8dp">
+            <ImageButton android:id="@+id/bell" style="@style/IconButton" android:src="@drawable/ph_bell" app:tint="@color/paper" android:contentDescription="Notifications" />
+            <TextView android:id="@+id/unread" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="19dp" android:minWidth="19dp" android:layout_gravity="top|end" android:layout_marginTop="2dp" android:gravity="center" android:paddingStart="5dp" android:paddingEnd="5dp" android:background="@drawable/badge" android:textSize="12sp" android:visibility="gone" android:importantForAccessibility="no" />
         </FrameLayout>
-
-        <!-- Settings -->
-        <FrameLayout
-            android:id="@+id/btnSettings"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/bg_icon_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_settings"
-                app:tint="@color/text_secondary"
-                android:contentDescription="@string/settings_desc" />
-        </FrameLayout>
+        <com.example.peertayo_mobile.ui.AvatarView android:id="@+id/account" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="Your account" android:importantForAccessibility="yes" />
     </LinearLayout>
-
-    <!-- ═══════════ FRAGMENT CONTAINER ═══════════ -->
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/fragmentContainer"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="56dp"
-        android:layout_marginBottom="100dp" />
-
-    <!-- ═══════════ BOTTOM NAVIGATION — Floating Premium Style ═══════════ -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:layout_gravity="bottom"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_floating_nav"
-        app:itemIconTint="@color/bottom_nav_item_colors"
-        app:itemTextColor="@color/bottom_nav_item_colors"
-        app:labelVisibilityMode="labeled"
-        app:itemRippleColor="@color/blue_glow"
-        app:itemActiveIndicatorStyle="@style/Theme.Peertayomobile.TransparentActiveIndicator"
-        app:menu="@menu/bottom_nav_menu"
-        app:elevation="12dp"
-        app:itemIconSize="22dp"
-        app:itemPaddingTop="10dp"
-        app:itemPaddingBottom="10dp" />
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+    <FrameLayout android:id="@+id/page" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:id="@id/bottomBar" android:layout_width="match_parent" android:layout_height="64dp" android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/bottom_bar" android:elevation="14dp" />
+</LinearLayout>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <com.example.peertayo_mobile.ui.TileIcon android:id="@+id/icon" android:layout_width="48dp" android:layout_height="48dp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+            <TextView android:id="@+id/title" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="23sp" />
+            <TextView android:id="@+id/tag" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/meta" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" />
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="-16dp" android:layout_marginEnd="-16dp" android:layout_marginTop="12dp" android:layout_marginBottom="16dp" android:paddingStart="16dp" android:paddingEnd="8dp" android:clipToPadding="false" android:scrollbars="none">
+        <LinearLayout android:id="@id/guideActions" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <com.google.android.material.button.MaterialButton android:id="@+id/edit" style="@style/Btn.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:text="Edit" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/extend" style="@style/Btn.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:text="Extend deadline" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/csv" style="@style/Btn.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:text="Save CSV" app:icon="@drawable/ph_download" />
+        </LinearLayout>
+    </HorizontalScrollView>
+    <com.example.peertayo_mobile.ui.NoticeView android:id="@+id/stalled" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:visibility="gone" />
+    <com.example.peertayo_mobile.ui.NoticeView android:id="@id/guideRelease" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:visibility="gone" />
+    <com.example.peertayo_mobile.ui.EmptyView android:id="@id/guideEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <LinearLayout android:id="@+id/results" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+        <LinearLayout android:id="@id/guideStats" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:clipChildren="false" android:baselineAligned="false">
+            <LinearLayout android:id="@+id/average" style="@style/Card.Blue" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="14dp" android:layout_marginEnd="6dp">
+                <TextView android:id="@+id/averageLabel" style="@style/Text.OnBlue" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:text="Group average" />
+                <TextView android:id="@+id/averageValue" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="31sp" android:textColor="@color/paper" />
+                <com.example.peertayo_mobile.ui.ScoreDots android:id="@+id/averageDots" android:layout_width="wrap_content" android:layout_height="15dp" android:layout_marginTop="5dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/ratings" style="@style/Card" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="14dp" android:layout_marginStart="6dp">
+                <TextView android:id="@+id/ratingsLabel" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:text="Ratings in" />
+                <TextView android:id="@+id/ratingsValue" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="31sp"  />
+                <com.example.peertayo_mobile.ui.ProgressLine android:id="@+id/ratingsBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:clipChildren="false" android:baselineAligned="false">
+            <LinearLayout android:id="@+id/best" style="@style/Card" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="14dp" android:layout_marginEnd="6dp">
+                <TextView android:id="@+id/bestLabel" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:text="Strongest" />
+                <TextView android:id="@+id/bestValue" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="31sp"  />
+                <TextView android:id="@+id/bestName" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/worst" style="@style/Card" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="14dp" android:layout_marginStart="6dp">
+                <TextView android:id="@+id/worstLabel" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:text="Lowest" />
+                <TextView android:id="@+id/worstValue" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="31sp"  />
+                <TextView android:id="@+id/worstName" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" />
+            </LinearLayout>
+        </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/tip" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" />
+        <com.example.peertayo_mobile.ui.SearchBox android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" />
+        <com.example.peertayo_mobile.ui.TabsView android:id="@+id/sort" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="10dp" />
+        <com.example.peertayo_mobile.ui.RecordTable android:id="@id/guideRecord" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="10dp" android:paddingBottom="8dp" android:paddingEnd="0dp" />
+        <TextView android:id="@+id/noMatch" style="@style/Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

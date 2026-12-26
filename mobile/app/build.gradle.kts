@@ -1,7 +1,22 @@
+import java.net.DatagramSocket
+import java.net.InetAddress
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
 }
+
+/**
+ * Where a real phone finds the server: this computer's address on the Wi-Fi, looked up on every build
+ * because routers hand out new ones. To set it yourself: ./gradlew assembleDebug -Ppeertayo.host=192.168.1.6
+ * The virtual phone doesn't need it, see RetrofitClient.
+ */
+val apiHost: String = providers.gradleProperty("peertayo.host").orNull ?: runCatching {
+    DatagramSocket().use {
+        it.connect(InetAddress.getByName("192.0.2.1"), 9) // sends nothing, only picks the network card
+        it.localAddress.hostAddress
+    }
+}.getOrNull() ?: "10.0.2.2"
 
 android {
     namespace = "com.example.peertayo_mobile"
@@ -9,6 +24,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     defaultConfig {
@@ -17,6 +33,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "API_HOST", "\"$apiHost\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="54dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:background="@drawable/row">
+    <com.example.peertayo_mobile.ui.AvatarView android:id="@+id/avatar" android:layout_width="40dp" android:layout_height="40dp" />
+    <TextView android:id="@+id/name" style="@style/Text.Strong" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:layout_marginEnd="8dp" />
+    <TextView android:id="@+id/go" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:background="@drawable/round_tint_12" android:textColor="@color/accent_dark" android:textSize="15.5sp" />
+</LinearLayout>

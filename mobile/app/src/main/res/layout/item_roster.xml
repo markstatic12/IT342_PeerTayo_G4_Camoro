@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="14dp" android:layout_marginEnd="8dp" android:background="@drawable/round_white_14">
+    <com.example.peertayo_mobile.ui.AvatarView android:id="@+id/avatar" android:layout_width="34dp" android:layout_height="34dp" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:orientation="vertical">
+        <TextView android:id="@+id/name" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="@color/paper" />
+        <TextView android:id="@+id/state" style="@style/Text.OnBlue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" />
+    </LinearLayout>
+    <ImageView android:id="@+id/check" android:layout_width="21dp" android:layout_height="21dp" android:layout_marginStart="9dp" android:src="@drawable/ph_check_circle" app:tint="@color/yellow" android:visibility="gone" android:importantForAccessibility="no" />
+</LinearLayout>
