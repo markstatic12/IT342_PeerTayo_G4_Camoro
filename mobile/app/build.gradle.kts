@@ -1,22 +1,14 @@
-import java.net.DatagramSocket
-import java.net.InetAddress
-
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
 }
 
 /**
- * Where a real phone finds the server: this computer's address on the Wi-Fi, looked up on every build
- * because routers hand out new ones. To set it yourself: ./gradlew assembleDebug -Ppeertayo.host=192.168.1.6
- * The virtual phone doesn't need it, see RetrofitClient.
+ * The app talks to the live site. To use a backend on your own computer instead, name where it is:
+ * ./gradlew assembleDebug -Ppeertayo.host=10.0.2.2 (virtual phone) or its Wi-Fi address (real phone).
  */
-val apiHost: String = providers.gradleProperty("peertayo.host").orNull ?: runCatching {
-    DatagramSocket().use {
-        it.connect(InetAddress.getByName("192.0.2.1"), 9) // sends nothing, only picks the network card
-        it.localAddress.hostAddress
-    }
-}.getOrNull() ?: "10.0.2.2"
+val ownHost: String? = providers.gradleProperty("peertayo.host").orNull
+val apiUrl = if (ownHost == null) "https://peertayo.onrender.com/api/v1/" else "http://$ownHost:8080/api/v1/"
 
 android {
     namespace = "com.example.peertayo_mobile"
@@ -31,9 +23,10 @@ android {
         applicationId = "com.example.peertayo_mobile"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
-        buildConfigField("String", "API_HOST", "\"$apiHost\"")
+        versionCode = 2
+        versionName = "2.0"
+        buildConfigField("String", "API_URL", "\"$apiUrl\"")
+        manifestPlaceholders["plainHttp"] = ownHost != null // the live site is always https
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,12 +34,15 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Shared as an APK, not through the Play Store. Google sign-in knows the app by this key.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
     }
+    lint { checkReleaseBuilds = false }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

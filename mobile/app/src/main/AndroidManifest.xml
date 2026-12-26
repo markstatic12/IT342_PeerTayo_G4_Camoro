@@ -14,7 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.PeerTayo"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="${plainHttp}"
         tools:targetApi="31">
 
         <activity

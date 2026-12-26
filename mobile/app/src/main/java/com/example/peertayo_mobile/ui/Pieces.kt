@@ -264,17 +264,34 @@ class WaitView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             addView(bar, LayoutParams((width * (0.88f - (i % 3) * 0.17f)).toInt(), dp(16)).apply { if (i > 0) topMargin = dp(18) })
         }
         startAnimation(AlphaAnimation(1f, 0.55f).apply { duration = 900; repeatMode = Animation.REVERSE; repeatCount = Animation.INFINITE })
+        removeCallbacks(explain); postDelayed(explain, SLOW)
+    }
+
+    /** Long waits only happen when the server was asleep, so say so. */
+    private val explain = Runnable {
+        clearAnimation(); contentDescription = null
+        addView(text(context, R.style.Text_H2, WAKING), 0)
+        addView(text(context, R.style.Text_Sub, WAKING_WHY).apply { setPadding(0, dp(6), 0, 0) }, 1)
+        (getChildAt(2).layoutParams as LayoutParams).topMargin = dp(18)
     }
 
     fun failed(what: String, why: String, retry: () -> Unit) {
         isVisible = true
-        clearAnimation(); removeAllViews(); contentDescription = null
+        removeCallbacks(explain); clearAnimation(); removeAllViews(); contentDescription = null
         addView(text(context, R.style.Text_H2, "We couldn’t load $what."))
         addView(text(context, R.style.Text_Sub, why).apply { setPadding(0, dp(6), 0, dp(14)) })
         addView(button(context, R.style.Look_Secondary, "Try again", retry), LayoutParams(WRAP, WRAP))
     }
 
-    fun hide() { clearAnimation(); isVisible = false }
+    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); removeCallbacks(explain) }
+
+    fun hide() { removeCallbacks(explain); clearAnimation(); isVisible = false }
+
+    companion object {
+        const val SLOW = 6000L
+        const val WAKING = "Waking PeerTayo up"
+        const val WAKING_WHY = "Nobody has used it for a while, so this can take a minute or two. After that it’s quick."
+    }
 }
 
 /** A card with a coloured picture beside its title. */
