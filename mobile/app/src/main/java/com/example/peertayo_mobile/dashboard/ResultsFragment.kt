@@ -1,165 +1,103 @@
 package com.example.peertayo_mobile.dashboard
 
-import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.LinearLayoutManager
+import android.widget.LinearLayout
+import androidx.core.view.isVisible
 import com.example.peertayo_mobile.R
-import com.example.peertayo_mobile.data.api.RetrofitClient
-import com.example.peertayo_mobile.data.repository.EvaluationRepository
+import com.example.peertayo_mobile.data.model.FormResult
+import com.example.peertayo_mobile.data.model.IDENTIFIED
+import com.example.peertayo_mobile.data.model.MyResults
+import com.example.peertayo_mobile.data.model.WaitingResult
 import com.example.peertayo_mobile.databinding.FragmentResultsBinding
+import com.example.peertayo_mobile.databinding.ItemChoiceBinding
+import com.example.peertayo_mobile.evaluation.EvaluationResultsActivity
+import com.example.peertayo_mobile.shared.*
+import com.example.peertayo_mobile.ui.*
 
-/**
- * ResultsFragment — GAP-01 fix.
- *
- * Added:
- * - 4th stat card: "Highest Criterion" (tvHighestCriterion)
- * - Filter tabs: All / Highest / Most Recent  (delegates to ResultsViewModel.filter())
- * - Correct terminology: "Evaluations Received", "Overall Avg Score", "Total Responses"
- */
-class ResultsFragment : Fragment() {
+/** How this person was rated: all forms together, or one at a time. */
+class ResultsFragment : PageFragment<MyResults>(R.layout.fragment_results) {
+    override val viewModel: ResultsViewModel by activityVm()
+    override val what = "your results"
+    private lateinit var ui: FragmentResultsBinding
 
-    private var _binding: FragmentResultsBinding? = null
-    private val binding get() = _binding!!
-    private lateinit var viewModel: ResultsViewModel
-    private lateinit var adapter: ResultsAdapter
+    override fun bind(view: View) { ui = FragmentResultsBinding.bind(view) }
+    override fun showContent(visible: Boolean) { ui.content.isVisible = visible }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentResultsBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    override fun render(data: MyResults) {
+        val forms = data.evaluations.orEmpty()
+        val archived = forms.filter { it.archived }
+        if (archived.isEmpty()) viewModel.showArchived = false
+        val inArchive = viewModel.showArchived
+        val listed = if (inArchive) archived else forms - archived.toSet()
+        val picked = listed.firstOrNull { it.evaluationId == viewModel.pickedId } ?: listed.firstOrNull().takeIf { inArchive || listed.size == 1 }
+        val hasResults = (data.totalResponses ?: 0) > 0
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        setupViewModel()
-        setupRecyclerView()
-        setupFilterTabs()
-        setupArchivedToggle()
-        setupSwipeRefresh()
-        observeViewModel()
-    }
+        showWaiting(data.waiting.orEmpty())
 
-    private fun setupViewModel() {
-        val repository = EvaluationRepository(RetrofitClient.evaluationApi)
-        val factory = object : ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return ResultsViewModel(repository) as T
-            }
+        ui.tabs.isVisible = hasResults && archived.isNotEmpty()
+        ui.tabs.show(listOf("Current ${forms.size - archived.size}", "Archived ${archived.size}"), if (inArchive) 1 else 0) {
+            viewModel.showArchived = it == 1
+            viewModel.pickedId = null
+            render(data)
+            ui.result.fadeIn()
         }
-        viewModel = ViewModelProvider(this, factory)[ResultsViewModel::class.java]
-    }
 
-    private fun setupRecyclerView() {
-        adapter = ResultsAdapter(
-            onClick = { resultSummary ->
-            val fragment = ResultDetailFragment.newInstance(
-                title = resultSummary.title,
-                average = resultSummary.overallAverage ?: 0.0,
-                responses = resultSummary.totalResponses ?: 0,
-                comments = ArrayList(resultSummary.comments ?: emptyList()),
-                criteriaNames = ArrayList(resultSummary.questionAverages?.map { it.criteriaName ?: "Criterion" } ?: emptyList()),
-                criteriaScores = ArrayList(resultSummary.questionAverages?.map { it.average.toFloat() } ?: emptyList())
-            )
-            parentFragmentManager.beginTransaction()
-                .setCustomAnimations(
-                    android.R.anim.fade_in, android.R.anim.fade_out,
-                    android.R.anim.fade_in, android.R.anim.fade_out
-                )
-                .replace(R.id.fragmentContainer, fragment)
-                .addToBackStack(null)
-                .commit()
-            },
-            onArchiveClick = { resultSummary -> viewModel.toggleArchive(resultSummary) }
-        )
-        binding.rvResults.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvResults.adapter = adapter
-    }
-
-    private fun setupSwipeRefresh() {
-        binding.swipeRefresh.setOnRefreshListener {
-            viewModel.loadResults()
+        // A few forms are a row of cards. More than that, and it's the one in view plus a list to search.
+        val many = listed.size > FEW
+        ui.guideChoices.isVisible = hasResults && listed.size > 1 && !many
+        ui.choices.removeAllViews()
+        if (ui.guideChoices.isVisible) {
+            if (!inArchive) choice(null, "All forms", data.totalResponses ?: 0, data.overallAverage, picked == null)
+            listed.forEach { choice(it, it.title, it.responses, it.overallAverage, it == picked) }
         }
+        ui.browse.isVisible = hasResults && many
+        ui.browseIcon.show(R.drawable.ph_list_magnifying, 0)
+        ui.browseTitle.text = "See all ${listed.size} forms"
+        ui.browse.setOnClickListener { FormBrowser(requireContext(), listed, session.getUserId(), allowAll = !inArchive) { pick(it?.evaluationId) }.show() }
+
+        ui.result.isVisible = hasResults && listed.isNotEmpty()
+        if (picked != null) {
+            val named = picked.evaluationMode == IDENTIFIED
+            ui.result.show(picked.title, madeBy(session.getUserId(), picked.createdById, picked.createdByName), picked.overallAverage, picked.responses, picked.criteriaAverages.toScores(),
+                picked.comments.orEmpty().filter { !it.comment.isNullOrBlank() }.map { c -> Said(c.comment!!, c.evaluatorName.takeIf { named }, c.submittedAt.takeIf { named }) },
+                action = if (picked.archived) "Restore" else "Archive") { viewModel.move(picked) }
+        } else if (ui.result.isVisible) {
+            ui.result.show("All forms together", plural(listed.size, "form"), data.overallAverage, data.totalResponses ?: 0, data.questionAverages.toScores(), data.comments.orEmpty().filter { it.isNotBlank() }.map { Said(it) })
+        }
+
+        ui.guideEmpty.isVisible = false
+        if (!hasResults && data.waiting.isNullOrEmpty()) ui.guideEmpty.show("No ratings yet", "After your groupmates rate you, your averages show up here once the results are released.")
+        else if (hasResults && listed.isEmpty()) ui.guideEmpty.show("All your results are archived", "Open the other tab to see the rest.")
     }
 
-    private fun setupArchivedToggle() {
-        binding.switchArchived.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setShowArchived(isChecked)
+    private fun pick(id: Long?) {
+        viewModel.pickedId = id
+        viewModel.data?.let(::render)
+        ui.result.fadeIn()
+    }
+
+    private fun choice(form: FormResult?, title: String, ratings: Int, average: Double?, on: Boolean) {
+        ItemChoiceBinding.inflate(layoutInflater, ui.choices, true).apply {
+            if (form == null) icon.show(R.drawable.ph_chart_bar_fill, root.color(R.color.accent), root.color(R.color.paper)) else icon.form(form.evaluationId)
+            this.title.text = title; note.text = plural(ratings, "rating"); score.text = score(average)
+            root.isSelected = on
+            (root.layoutParams as LinearLayout.LayoutParams).marginEnd = root.dp(12)
+            root.setOnClickListener { pick(form?.evaluationId) }
         }
     }
 
-    /** Wires filter tabs to ResultsViewModel.filter() — matches web All/Highest/Most Recent */
-    private fun setupFilterTabs() {
-        val pills = listOf(
-            binding.filterAll     to "all",
-            binding.filterHighest to "highest",
-            binding.filterRecent  to "recent"
-        )
-        pills.forEach { (pill, type) ->
-            pill.setOnClickListener {
-                // Update visual selection
-                pills.forEach { (v, _) ->
-                    v.setTextColor(resources.getColor(R.color.text_secondary, null))
-                    v.setBackgroundResource(R.drawable.bg_filter_pill)
-                }
-                pill.setTextColor(resources.getColor(R.color.blue_primary, null))
-                pill.setBackgroundResource(R.drawable.bg_filter_pill_active)
-                viewModel.filter(type)
-            }
+    /** Forms with ratings about this person that nobody has released. Whoever made one is the one everyone is waiting for. */
+    private fun showWaiting(forms: List<WaitingResult>) {
+        fun notOut(list: List<WaitingResult>, many: String) = if (list.size == 1) "${list[0].title} isn’t out yet" else "${list.size} $many aren’t out yet"
+        val (mine, others) = forms.partition { it.createdById == session.getUserId() }
+        ui.guideRelease.isVisible = forms.isNotEmpty()
+        ui.mine.isVisible = false; ui.others.isVisible = false
+        if (mine.isNotEmpty()) ui.mine.show(NoticeView.Kind.BLUE, notOut(mine, "of your forms"),
+            "You made ${if (mine.size == 1) "this form" else "them"}, so you decide when everyone sees the results.", "See and release") {
+            if (mine.size == 1) EvaluationResultsActivity.start(requireContext(), mine[0].evaluationId) else shell.show(Tab.FORMS)
         }
+        if (others.isNotEmpty()) ui.others.show(NoticeView.Kind.BLUE, notOut(others, "forms"), "Your groupmates have rated you. We’ll notify you when the results are released.")
     }
 
-    private fun observeViewModel() {
-        viewModel.state.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                is ResultsState.Loading -> {
-                    if (!binding.swipeRefresh.isRefreshing) {
-                        binding.rvResults.visibility = View.GONE
-                        binding.progressBar.visibility = View.VISIBLE
-                    }
-                    binding.emptyState.visibility = View.GONE
-                }
-                is ResultsState.Success -> {
-                    binding.swipeRefresh.isRefreshing = false
-                    binding.progressBar.visibility = View.GONE
-                    val evals = state.evaluations
-                    if (evals.isEmpty()) {
-                        binding.rvResults.visibility = View.GONE
-                        binding.emptyState.visibility = View.VISIBLE
-                    } else {
-                        binding.rvResults.visibility = View.VISIBLE
-                        binding.emptyState.visibility = View.GONE
-                        adapter.submitList(evals)
-                    }
-
-                    // Stats — aligned with web MyResultsPage 4-stat summary strip
-                    val r = state.results
-                    binding.tvReceivedCount.text = evals.size.toString()
-                    binding.tvAverageScore.text =
-                        if ((r?.overallAverage ?: 0.0) > 0)
-                            String.format("%.1f", r?.overallAverage ?: 0.0)
-                        else "—"
-                    binding.tvImprovedScore.text = (r?.totalResponses ?: 0).toString()
-                    // 4th stat: Highest Criterion (GAP-01)
-                    binding.tvHighestCriterion.text = state.highestCriterion
-                }
-                is ResultsState.Error -> {
-                    binding.swipeRefresh.isRefreshing = false
-                    binding.progressBar.visibility = View.GONE
-                    binding.rvResults.visibility = View.GONE
-                    binding.emptyState.visibility = View.VISIBLE
-                }
-            }
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+    private companion object { const val FEW = 3 }
 }

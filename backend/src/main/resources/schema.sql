@@ -40,6 +40,13 @@ ALTER TABLE evaluations
 ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP,
 ADD COLUMN IF NOT EXISTS permanently_closed BOOLEAN DEFAULT FALSE;
 
+-- BR-007: Results stay with the facilitator until released.
+-- Forms made before this rule count as released, since their results were already visible. New ones start unreleased.
+ALTER TABLE evaluations
+ADD COLUMN IF NOT EXISTS results_released BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE evaluations
+ALTER COLUMN results_released SET DEFAULT FALSE;
+
 -- Evaluation visibility mode. Existing evaluations default to anonymous to avoid accidental deanonymization.
 ALTER TABLE evaluations
 ADD COLUMN IF NOT EXISTS evaluation_mode VARCHAR(20) NOT NULL DEFAULT 'ANONYMOUS';

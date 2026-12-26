@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="16dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+        <ImageButton android:id="@+id/back" style="@style/IconButton" android:src="@drawable/ph_arrow_left" app:tint="@color/accent" android:contentDescription="Back to My results" />
+        <TextView android:id="@+id/title" style="@style/Text.H1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:textSize="23sp" />
+    </LinearLayout>
+    <com.example.peertayo_mobile.ui.SearchBox android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" />
+    <com.example.peertayo_mobile.ui.TabsView android:id="@+id/sort" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="10dp" android:layout_marginBottom="6dp" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="16dp" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,36 @@
+/* A dimmed screen with one part lit, and Tayo standing next to it */
+.guide { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--ink); animation: guide-in 320ms ease; }
+.guide::backdrop { background: none; }
+.guide__spot { position: absolute; border-radius: 20px; box-shadow: 0 0 0 4px var(--yellow), 0 0 0 200vmax rgb(12 27 61 / 0.62); transition: left 320ms ease, top 320ms ease, width 320ms ease, height 320ms ease; }
+.guide__spot.is-off { box-shadow: 0 0 0 200vmax rgb(12 27 61 / 0.62); }
+.guide__host { position: absolute; display: flex; align-items: flex-end; width: min(520px, calc(100vw - 24px)); }
+.guide__host[data-side='left'] { flex-direction: row-reverse; }
+.guide__host[data-side='left'] .guide__tayo { scale: -1 1; }
+.guide__tayo { --aim: 0deg; flex: none; width: 188px; margin-right: -4px; overflow: hidden; }
+.guide__host[data-side='left'] .guide__tayo { margin: 0 0 0 -4px; }
+.guide__host:is([data-side='right'], [data-side='left']) .guide__tayo { --aim: -52deg; }
+.guide__host[data-side='above'] .guide__tayo { --aim: -112deg; }
+.guide__bubble { flex: 1; min-width: 0; margin-bottom: 22px; padding: 18px 18px 16px 22px; border-radius: 24px 24px 24px 5px; background: #fff; box-shadow: var(--shadow-pop); animation: guide-say 280ms ease; }
+.guide__host[data-side='left'] .guide__bubble { border-radius: 24px 24px 5px 24px; }
+.guide__bubble header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.guide__bubble h2 { padding-top: 5px; font-size: 1.25rem; line-height: 1.2; }
+.guide__bubble p:not(.sr-only) { margin: 6px 6px 14px 0; color: var(--ink-2); line-height: 1.5; }
+.guide__unsaid { opacity: 0; }
+.guide__bubble footer { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.guide__bubble footer .num { margin-right: auto; color: var(--ink-3); font-size: 0.9375rem; }
+@keyframes guide-in { from { opacity: 0; } }
+@keyframes guide-say { from { opacity: 0; } }
+
+.guide-btn { width: 46px; height: 46px; flex: none; background: #fff; box-shadow: var(--shadow-card); }
+.side__top { display: flex; align-items: center; justify-content: space-between; margin: -8px 14px 14px 8px; }
+.side__top .side__back { margin: 0; align-self: center; }
+.side__top .guide-btn { width: 40px; height: 40px; background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; } .side__top .guide-btn:hover { background: rgb(255 255 255 / 0.28); }
+@media (max-width: 860px) {
+  .tools .guide-btn, .tools .guide-btn:hover { background: none; color: #fff; box-shadow: none; }
+  .side__top { margin: -4px 0 4px; }
+}
+@media (max-width: 560px) {
+  .guide__tayo { width: 112px; }
+  .guide__bubble { margin-bottom: 14px; padding: 13px 12px 12px 16px; }
+  .guide__bubble h2 { font-size: 1.125rem; } .guide__bubble p:not(.sr-only) { margin-bottom: 10px; font-size: 0.9688rem; line-height: 1.42; }
+}

@@ -1,92 +1,35 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Input, Button, Toast } from '../../../shared/components/ui';
-import PasswordInput from '../../../shared/components/ui/PasswordInput';
-import { GoogleIcon } from '../../../shared/components/icons/Icons';
-import { createOAuthProvider } from '../oauth2/OAuthProviderService';
-import '../AuthShell.css';
+import { Button, Notice, PasswordField, TextField } from '../../../shared/components/ui';
+import GoogleButton from '../GoogleButton';
 
 export default function LoginPage() {
-  const [email, setEmail]       = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError]       = useState('');
-  const [toast, setToast]       = useState(false);
-  const { login, loading }      = useAuth();
-  const navigate                = useNavigate();
-  const location                = useLocation();
-  const isExpired               = new URLSearchParams(location.search).get('expired') === 'true';
-  const googleProvider          = createOAuthProvider('google');
+  const { login, loading } = useAuth();
+  const { draft, bind, slip } = useOutletContext();
+  const [params] = useSearchParams();
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
+  // AuthShell moves signed-in people on to /dashboard, so success needs nothing here.
+  const submit = async (e) => {
     e.preventDefault();
     setError('');
-    const result = await login(email, password);
-    if (result.success) {
-      setToast(true);
-      setTimeout(() => navigate('/dashboard'), 1500);
-    } else {
-      setError(result.message);
-    }
+    const result = await login(draft.email.trim(), draft.password);
+    if (!result.success) { setError(result.message); slip(); }
   };
 
   return (
     <>
-      <h1 className="ash-form-heading">Welcome back</h1>
-      <p className="ash-form-sub">Sign in to your PeerTayo account</p>
-
-      {error && <div className="ash-error">{error}</div>}
-      {isExpired && !error && (
-        <div className="ash-error" style={{ background: 'rgba(234, 179, 8, 0.1)', color: '#eab308', borderColor: '#eab308' }}>
-          Your session has expired. Please sign in again.
-        </div>
-      )}
-
-      <form className="ash-form" onSubmit={handleSubmit}>
-        <Input
-          label="Email address"
-          id="login-email"
-          type="email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <PasswordInput
-          label="Password"
-          id="login-password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <Button type="submit" block disabled={loading}>
-          {loading ? 'Signing in…' : 'Sign In'}
-        </Button>
+      <h1 className="a-rise">Back to your group</h1>
+      <p className="auth__sub a-rise">Sign in to rate groupmates and see your results.</p>
+      {error && <Notice tone="red">{error}</Notice>}
+      {!error && params.get('expired') && <Notice>You were signed out after a while away. Sign in again to continue.</Notice>}
+      <form className="a-rise" style={{ '--d': '80ms' }} onSubmit={submit}>
+        <TextField label="Email" type="email" autoComplete="email" {...bind('email')} />
+        <PasswordField label="Password" autoComplete="current-password" {...bind('password')} />
+        <Button type="submit" size="lg" block busy={loading}>{loading ? 'Signing in' : 'Sign in'}</Button>
       </form>
-
-      <div className="ash-divider"><span>or</span></div>
-
-      <button
-        className="ash-social-btn"
-        type="button"
-        onClick={() => { window.location.href = googleProvider.loginUrl; }}
-      >
-        <GoogleIcon size={17} />
-        Continue with Google
-      </button>
-
-      <p className="ash-footer">
-        Don't have an account? <Link to="/register">Create one</Link>
-      </p>
-
-      {toast && (
-        <Toast
-          message="Welcome back! Redirecting to your dashboard…"
-          onDismiss={() => setToast(false)}
-          duration={1500}
-        />
-      )}
+      <div className="a-rise" style={{ '--d': '160ms' }}><div className="auth__or">or</div><GoogleButton /></div>
     </>
   );
 }

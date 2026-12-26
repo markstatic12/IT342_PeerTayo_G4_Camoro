@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="122dp" android:layout_height="wrap_content" android:minHeight="106dp" android:layout_marginEnd="10dp" android:orientation="vertical" android:padding="13dp" android:background="@drawable/pick" android:elevation="2dp" android:outlineSpotShadowColor="#66143070">
+    <ImageView android:id="@+id/icon" android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/count" style="@style/Text.H1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="25sp" android:textColor="@color/pick_text" android:duplicateParentState="true" />
+    <TextView android:id="@+id/label" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:maxLines="1" android:textColor="@color/pick_text_2" android:duplicateParentState="true" />
+</LinearLayout>

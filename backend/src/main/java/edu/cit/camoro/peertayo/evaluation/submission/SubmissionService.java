@@ -41,9 +41,10 @@ public class SubmissionService {
         LocalDateTime now = LocalDateTime.now();
 
         return evaluationAssignmentRepository
-            .findAllByEvaluatorAndSubmittedFalseAndArchivedByEvaluatorOrderByEvaluationDeadlineAsc(currentUser, archived)
+            .findAllByEvaluatorAndSubmittedFalseOrderByEvaluationDeadlineAsc(currentUser)
                 .stream()
                 .filter(item -> item.getEvaluation().getDeletedAt() == null) // BR-003: Skip deleted
+                .filter(item -> isPutAway(item) == archived)
                 .map(item -> PendingEvaluationResponse.builder()
                         .id(item.getEvaluation().getId())
                         .assignmentId(item.getId())
@@ -52,8 +53,9 @@ public class SubmissionService {
                         .evaluateeName(fullName(item.getEvaluatee()))
                         .evaluateeId(item.getEvaluatee().getId())
                         .creatorName(fullName(item.getEvaluation().getCreatedBy()))
+                        .creatorId(item.getEvaluation().getCreatedBy().getId())
                         .evaluationMode(modeName(item.getEvaluation()))
-                        .archived(item.isArchivedByEvaluator())
+                        .archived(archived)
                         .build())
                 .toList();
     }
@@ -69,6 +71,9 @@ public class SubmissionService {
 
         if (assignments.isEmpty()) {
             throw new ResourceNotFoundException("Pending evaluation not found");
+        }
+        if (archived) {
+            requireNothingLeftToRate(evaluation, assignments);
         }
 
         assignments.forEach(a -> a.setArchivedByEvaluator(archived));
@@ -139,6 +144,10 @@ public class SubmissionService {
 
         if (assignments.isEmpty()) {
             throw new ResourceNotFoundException("Completed evaluation not found");
+        }
+        if (archived) {
+            requireNothingLeftToRate(evaluation, evaluationAssignmentRepository
+                .findAllByEvaluationAndEvaluatorAndSubmittedFalse(evaluation, currentUser));
         }
 
         assignments.forEach(a -> a.setArchivedByEvaluator(archived));
@@ -215,21 +224,52 @@ public class SubmissionService {
 
         assignment.setSubmitted(true);
         assignment.setSubmittedAt(LocalDateTime.now());
+        assignment.setArchivedByEvaluator(false);
         if (request.getComment() != null && !request.getComment().isBlank()) {
             assignment.setComment(request.getComment().trim());
         }
         
         evaluationAssignmentRepository.save(assignment);
 
-        String creatorMessage = isIdentified(evaluation)
+        notifyAboutSubmission(assignment, evaluation, currentUser);
+    }
+
+    /** The facilitator hears about other people's submissions, never their own, and once more when everything is in. */
+    private void notifyAboutSubmission(EvaluationAssignment assignment, EvaluationForm evaluation, User currentUser) {
+        User creator = evaluation.getCreatedBy();
+        boolean allIn = evaluationAssignmentRepository.countByEvaluationAndSubmittedTrue(evaluation)
+                == evaluationAssignmentRepository.countByEvaluation(evaluation);
+        String submittedMessage = isIdentified(evaluation)
                 ? fullName(currentUser) + " submitted an evaluation for " + fullName(assignment.getEvaluatee()) + " in '" + evaluation.getTitle() + "'."
                 : fullName(currentUser) + " submitted an anonymous peer evaluation in '" + evaluation.getTitle() + "'.";
-        notificationService.send(evaluation.getCreatedBy(), creatorMessage, NotificationType.SUBMISSION_RECEIVED);
-        notificationService.send(
-                assignment.getEvaluatee(),
-                "A new evaluation result for '" + evaluation.getTitle() + "' is available.",
-                NotificationType.RESULTS_PUBLISHED
-        );
+
+        if (allIn) {
+            notificationService.send(creator, "Every rating is in for '" + evaluation.getTitle() + "'."
+                    + (evaluation.isResultsReleased() ? "" : " You can release the results now."), NotificationType.SUBMISSION_RECEIVED);
+        } else if (!creator.getId().equals(currentUser.getId())) {
+            notificationService.send(creator, submittedMessage, NotificationType.SUBMISSION_RECEIVED);
+        }
+
+        // BR-007: before the release, the person rated isn't told that something came in
+        if (evaluation.isResultsReleased()) {
+            notificationService.send(
+                    assignment.getEvaluatee(),
+                    "A new evaluation result for '" + evaluation.getTitle() + "' is available.",
+                    NotificationType.RESULTS_PUBLISHED
+            );
+        }
+    }
+
+    /** BR-006: a form can't be archived while the person still has someone to rate on it. */
+    private void requireNothingLeftToRate(EvaluationForm evaluation, List<EvaluationAssignment> unrated) {
+        if (!unrated.isEmpty() && evaluation.acceptsRatings()) {
+            throw new BusinessRuleException("BR-006", "Rate everyone on this form before you archive it.");
+        }
+    }
+
+    /** BR-006: an archived form that opens again (its deadline was extended) goes back to the list of forms to rate. */
+    private boolean isPutAway(EvaluationAssignment unrated) {
+        return unrated.isArchivedByEvaluator() && !unrated.getEvaluation().acceptsRatings();
     }
 
         private List<CompletedFormResponse> buildCompletedForms(List<EvaluationAssignment> assignments) {
@@ -285,6 +325,7 @@ public class SubmissionService {
                     .evaluationId(evaluation.getId())
                     .title(evaluation.getTitle())
                     .creatorName(creatorName)
+                    .creatorId(evaluation.getCreatedBy().getId())
                     .evaluationMode(modeName(evaluation))
                     .submittedAt(latestSubmittedAt)
                     .totalEvaluatees(group.size())

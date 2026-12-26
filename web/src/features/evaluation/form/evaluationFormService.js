@@ -35,6 +35,10 @@ export async function archiveEvaluation(evaluation) {
   return response.data?.data?.evaluation;
 }
 
+export async function releaseResults(id) {
+  await api.post(`${basePath}/${id}/release-results`);
+}
+
 export async function getEvaluationParticipants(id) {
   const response = await api.get(`${basePath}/${id}/participants`);
   return response.data?.data;

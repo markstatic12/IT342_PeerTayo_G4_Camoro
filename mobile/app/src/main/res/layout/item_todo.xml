@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="0dp">
+    <LinearLayout android:id="@id/guideCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="6dp" android:paddingTop="16dp" android:paddingBottom="14dp" android:background="@drawable/todo_head">
+        <com.example.peertayo_mobile.ui.TileIcon android:id="@+id/icon" android:layout_width="46dp" android:layout_height="46dp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="13dp" android:orientation="vertical">
+            <TextView android:id="@+id/title" style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/tag" style="@style/Text.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="14sp" />
+            <TextView android:id="@+id/due" style="@style/Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" />
+            <TextView android:id="@+id/maker" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" />
+            <com.example.peertayo_mobile.ui.ProgressLine android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:layout_marginEnd="10dp" />
+            <LinearLayout android:id="@id/guideNames" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:gravity="center_vertical">
+                <ImageView android:id="@+id/eye" android:layout_width="20dp" android:layout_height="20dp" app:tint="@color/ink_3" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/names" style="@style/Text.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="7dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <ImageButton android:id="@+id/more" style="@style/IconButton" android:src="@drawable/ph_dots_three" app:tint="@color/ink_2" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/people" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="6dp" />
+</LinearLayout>

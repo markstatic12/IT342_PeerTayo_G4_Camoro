@@ -1,279 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ═══════════════════════════════════════════════════════════════════
-         BASE APP THEME — Dark, matches web #080b14 background
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="Base.Theme.Peertayomobile" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- Window & system bars -->
-        <item name="android:windowBackground">@color/bg_primary</item>
-        <item name="android:statusBarColor">@color/bg_primary</item>
-        <item name="android:navigationBarColor">@color/bg_primary</item>
+    <!-- Light only, like the website -->
+    <style name="Theme.PeerTayo" parent="Theme.Material3.Light.NoActionBar">
+        <!-- White stays white on raised cards -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/paper</item>
+        <item name="colorPrimaryContainer">@color/accent_tint</item>
+        <item name="colorOnPrimaryContainer">@color/accent_dark</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/paper</item>
+        <item name="colorSecondaryContainer">@color/accent_tint</item>
+        <item name="colorOnSecondaryContainer">@color/accent_dark</item>
+        <item name="colorTertiaryContainer">@color/accent_tint</item>
+        <item name="colorOnTertiaryContainer">@color/accent_dark</item>
+        <item name="colorSurface">@color/paper</item>
+        <item name="colorSurfaceContainerLow">@color/paper</item>
+        <item name="colorSurfaceContainer">@color/paper</item>
+        <item name="colorSurfaceContainerHigh">@color/paper</item>
+        <item name="colorSurfaceContainerHighest">@color/track</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_2</item>
+        <item name="colorOutline">@color/line_strong</item>
+        <item name="colorOutlineVariant">@color/line</item>
+        <item name="colorError">@color/red</item>
+        <item name="android:colorBackground">@color/paper</item>
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/ink_2</item>
+        <item name="android:textColorHint">@color/ink_3</item>
+        <item name="android:fontFamily">@font/onest</item>
+        <item name="fontFamily">@font/onest</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+
+        <item name="android:statusBarColor">@color/accent</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
-        <!-- Smooth transitions -->
-        <item name="android:windowActivityTransitions">true</item>
-        <item name="android:windowEnterTransition">@android:transition/fade</item>
-        <item name="android:windowExitTransition">@android:transition/fade</item>
-
-        <!-- Material color roles -->
-        <item name="colorPrimary">@color/blue_primary</item>
-        <item name="colorOnPrimary">@color/text_primary</item>
-        <item name="colorPrimaryContainer">@color/blue_dim</item>
-        <item name="colorOnPrimaryContainer">@color/text_primary</item>
-        <item name="colorSecondary">@color/blue_light</item>
-        <item name="colorOnSecondary">@color/text_primary</item>
-        <item name="colorTertiary">@color/green_success</item>
-        <item name="colorOnTertiary">@color/bg_primary</item>
-        
-        <!-- Surface and Background mappings -->
-        <item name="android:colorBackground">@color/bg_primary</item>
-        <item name="colorOnBackground">@color/text_primary</item>
-        
-        <item name="colorSurface">@color/bg_surface</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/bg_secondary</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorOutline">@color/blue_light</item>
-        
-        <item name="colorError">@color/red_error</item>
-        <item name="colorOnError">@color/text_primary</item>
-        
-        <!-- Legacy mappings -->
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:textColor">@color/text_primary</item>
-
-        <!-- Typography -->
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-
-        <!-- TextInputLayout global styling -->
-        <item name="textInputStyle">@style/FormInputLayout</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowAnimationStyle">@style/ScreenFade</item>
+        <item name="materialAlertDialogTheme">@style/Dialog</item>
+        <item name="materialCalendarTheme">@style/DatePicker</item>
+        <item name="materialTimePickerTheme">@style/TimePicker</item>
     </style>
 
-    <style name="Theme.Peertayomobile.TransparentActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@android:color/transparent</item>
+    <!-- Welcome, sign in and sign up sit on white -->
+    <style name="Theme.PeerTayo.White">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <!-- Popup Menu Theme to ensure dark blue background and white text -->
-    <style name="Theme.Peertayomobile.PopupMenu" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:textColor">@color/popup_menu_text_color</item>
-        <item name="colorSurface">@color/bg_surface_2</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="popupMenuStyle">@style/Widget.Peertayomobile.PopupMenu</item>
-        <item name="android:popupMenuStyle">@style/Widget.Peertayomobile.PopupMenu</item>
+    <!-- Screens and dialogs only ever fade -->
+    <style name="ScreenFade" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/stay</item>
+        <item name="android:activityCloseExitAnimation">@anim/fade_out</item>
+        <item name="android:taskOpenEnterAnimation">@anim/fade_in</item>
+        <item name="android:taskOpenExitAnimation">@anim/stay</item>
+    </style>
+    <style name="PopFade">
+        <item name="android:windowEnterAnimation">@anim/fade_in</item>
+        <item name="android:windowExitAnimation">@anim/fade_out</item>
     </style>
 
-    <style name="Widget.Peertayomobile.PopupMenu" parent="Widget.Material3.PopupMenu">
-        <item name="android:popupBackground">@color/bg_surface_2</item>
+    <style name="Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceCornerExtraLarge">@style/Round24</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/DialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Btn.Quiet</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Btn.Quiet</item>
+        <item name="android:windowAnimationStyle">@style/PopFade</item>
     </style>
-
-    <style name="Theme.Peertayomobile" parent="Base.Theme.Peertayomobile" />
-
-    <style name="Theme.Peertayomobile.NoActionBar" parent="Theme.Peertayomobile">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
+    <style name="Round24" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
     </style>
-
-    <!-- Strictly Dark theme for Evaluation Creation to avoid white pickers -->
-    <style name="Theme.Peertayomobile.CreateEvaluation" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowBackground">@color/bg_primary</item>
-        <item name="colorSurface">@color/bg_surface</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/bg_secondary</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorPrimary">@color/blue_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        
-        <!-- Force picker themes via Activity attributes -->
-        <item name="materialCalendarTheme">@style/CustomDatePickerTheme</item>
-        <item name="materialTimePickerTheme">@style/CustomTimePickerTheme</item>
-    </style>
-
-    <style name="CustomTimePickerTheme" parent="ThemeOverlay.Material3.MaterialTimePicker">
-        <item name="colorSurface">@color/white</item>
-        <item name="colorOnSurface">@color/bg_primary</item>
-        <item name="colorSurfaceVariant">#F1F5F9</item>
-        <item name="colorOnSurfaceVariant">@color/bg_primary</item>
-        <item name="colorPrimary">@color/blue_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Fix input box and toggle colors -->
-        <item name="colorPrimaryContainer">@color/blue_light</item> 
-        <item name="colorOnPrimaryContainer">@color/white</item>
-        <item name="colorSecondaryContainer">#F1F5F9</item>
-        <item name="colorOnSecondaryContainer">@color/bg_primary</item>
-        <item name="colorTertiaryContainer">#F1F5F9</item>
-        <item name="colorOnTertiaryContainer">@color/bg_primary</item>
-    </style>
-
-    <style name="CustomDatePickerTheme" parent="ThemeOverlay.Material3.MaterialCalendar">
-        <item name="colorSurface">@color/white</item>
-        <item name="colorOnSurface">@color/bg_primary</item>
-        <item name="colorOnSurfaceVariant">@color/text_muted</item>
-        <item name="colorPrimary">@color/blue_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-    </style>
-
-    <style name="Theme.Peertayomobile.Splash" parent="Theme.Peertayomobile.NoActionBar" />
-
-
-    <!-- ═══════════════════════════════════════════════════════════════════
-         FORM INPUT LAYOUT — Filled/Outlined dark style matching web
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="FormInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="boxStrokeColor">@color/input_stroke_colors</item>
-        <item name="boxBackgroundColor">#0A111F</item>
-        <item name="hintTextColor">@color/text_muted</item>
-        <item name="android:textColorHint">@color/text_dim</item>
-        <item name="startIconTint">@color/text_dim</item>
-        <item name="endIconTint">@color/text_dim</item>
-        <item name="boxCornerRadiusTopStart">9dp</item>
-        <item name="boxCornerRadiusTopEnd">9dp</item>
-        <item name="boxCornerRadiusBottomStart">9dp</item>
-        <item name="boxCornerRadiusBottomEnd">9dp</item>
-        <item name="boxStrokeWidth">1dp</item>
-        <item name="boxStrokeWidthFocused">1.5dp</item>
-        <item name="hintAnimationEnabled">true</item>
-    </style>
-
-
-    <!-- ═══════════════════════════════════════════════════════════════════
-         PRIMARY BUTTON — Blue gradient, matches web shimmer button
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="AuthButton" parent="Widget.Material3.Button">
-        <item name="android:paddingStart">@dimen/button_padding_h</item>
-        <item name="android:paddingEnd">@dimen/button_padding_h</item>
-        <item name="android:paddingTop">@dimen/button_padding_v</item>
-        <item name="android:paddingBottom">@dimen/button_padding_v</item>
-        <item name="cornerRadius">@dimen/radius_md</item>
-        <item name="backgroundTint">@color/blue_primary</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">@dimen/button_text_size</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.02</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="elevation">4dp</item>
-    </style>
-
-    <!-- ═══════════════════════════════════════════════════════════════════
-         OUTLINED BUTTON — Google sign-in, matches web social button
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="SecondaryButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">@dimen/radius_md</item>
-        <item name="strokeColor">@color/border_normal</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="android:paddingStart">@dimen/button_padding_h</item>
-        <item name="android:paddingEnd">@dimen/button_padding_h</item>
-        <item name="android:paddingTop">@dimen/button_padding_v</item>
-        <item name="android:paddingBottom">@dimen/button_padding_v</item>
-        <item name="android:textSize">@dimen/button_text_size</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.02</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="backgroundTint">@color/bg_surface</item>
-        <item name="elevation">0dp</item>
-    </style>
-
-    <!-- ═══════════════════════════════════════════════════════════════════
-         LANDING PAGE BUTTON — Get Started (pill, blue gradient)
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="LandingPrimaryButton" parent="Widget.Material3.Button">
-        <item name="cornerRadius">28dp</item>
-        <item name="backgroundTint">@color/blue_primary</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="elevation">8dp</item>
-        <item name="android:paddingStart">28dp</item>
-        <item name="android:paddingEnd">28dp</item>
-    </style>
-
-    <!-- ═══════════════════════════════════════════════════════════════════
-         LANDING GHOST BUTTON — See How It Works
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="LandingGhostButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">28dp</item>
-        <item name="strokeColor">@color/border_normal</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="backgroundTint">@android:color/transparent</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="elevation">0dp</item>
-        <item name="android:paddingStart">24dp</item>
-        <item name="android:paddingEnd">24dp</item>
-    </style>
-
-    <!-- ═══════════════════════════════════════════════════════════════════
-         TYPE STYLES — Auth forms
-         ═══════════════════════════════════════════════════════════════════ -->
-    <style name="HeadingLarge">
-        <item name="android:textSize">@dimen/font_size_2xl</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+    <style name="DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">21sp</item>
+        <item name="android:fontFamily">@font/onest_bold</item>
+        <item name="fontFamily">@font/onest_bold</item>
+        <item name="android:textColor">@color/ink</item>
         <item name="android:letterSpacing">-0.02</item>
+        <item name="android:maxLines">4</item>
     </style>
-
-    <style name="HeadingMedium">
-        <item name="android:textSize">@dimen/font_size_xl</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:letterSpacing">-0.02</item>
+    <style name="DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink_2</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
     </style>
-
-    <style name="BodyText">
-        <item name="android:textSize">@dimen/font_size_base</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:lineSpacingExtra">4dp</item>
+    <style name="DatePicker" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="shapeAppearanceCornerExtraLarge">@style/Round24</item>
     </style>
-
-    <style name="BodyTextSmall">
-        <item name="android:textSize">@dimen/font_size_sm</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+    <style name="TimePicker" parent="ThemeOverlay.Material3.MaterialTimePicker">
+        <item name="shapeAppearanceCornerExtraLarge">@style/Round24</item>
     </style>
-
-    <style name="CaptionText">
-        <item name="android:textSize">@dimen/font_size_xs</item>
-        <item name="android:textColor">@color/text_dim</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-    </style>
-
-    <style name="ErrorText">
-        <item name="android:textSize">@dimen/font_size_xs</item>
-        <item name="android:textColor">@color/red_error_text</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-    </style>
-
-    <style name="DividerText">
-        <item name="android:textSize">@dimen/divider_text_size</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_dim</item>
-        <item name="android:letterSpacing">0.1</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-    </style>
-
-    <style name="LinkText">
-        <item name="android:textColor">@color/blue_light</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-    </style>
-
-    <style name="FormLabel">
-        <item name="android:textSize">@dimen/text_label_size</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_muted</item>
-        <item name="android:letterSpacing">0.04</item>
-        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-    </style>
-
-
 </resources>

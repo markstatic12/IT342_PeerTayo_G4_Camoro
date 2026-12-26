@@ -30,8 +30,18 @@ public class ResultsService {
     @Transactional(readOnly = true)
     public MyResultsResponse getMyResults(String email) {
         User me = getUser(email);
-        List<EvaluationAssignment> submitted = evaluationAssignmentRepository
-                .findAllByEvaluateeAndSubmittedTrue(me);
+        Map<Boolean, List<EvaluationAssignment>> byRelease = evaluationAssignmentRepository
+                .findAllByEvaluateeAndSubmittedTrue(me).stream()
+                .collect(Collectors.partitioningBy(a -> a.getEvaluation().isResultsReleased()));
+
+        // BR-007: unreleased results are left out completely, averages included
+        List<EvaluationAssignment> submitted = byRelease.get(true);
+        List<WaitingResultResponse> waiting = byRelease.get(false).stream()
+                .map(EvaluationAssignment::getEvaluation)
+                .filter(e -> e.getDeletedAt() == null)
+                .distinct()
+                .map(e -> new WaitingResultResponse(e.getId(), e.getTitle(), e.getCreatedBy().getId()))
+                .toList();
 
         if (submitted.isEmpty()) {
             return MyResultsResponse.builder()
@@ -39,6 +49,7 @@ public class ResultsService {
                     .questionAverages(Collections.emptyList())
                     .comments(Collections.emptyList())
                     .evaluations(Collections.emptyList())
+                    .waiting(waiting)
                     .build();
         }
 
@@ -61,6 +72,7 @@ public class ResultsService {
                 .comments(submitted.stream().map(EvaluationAssignment::getComment)
                         .filter(c -> c != null && !c.isBlank()).toList())
                 .evaluations(evaluations)
+                .waiting(waiting)
                 .build();
     }
 
@@ -201,7 +213,7 @@ public class ResultsService {
                 List<EvaluationAssignment> assignments = evaluationAssignmentRepository
                                 .findAllByEvaluationIdAndEvaluatee(evaluationId, me)
                                 .stream()
-                                .filter(EvaluationAssignment::isSubmitted)
+                                .filter(a -> a.isSubmitted() && a.getEvaluation().isResultsReleased())
                                 .toList();
 
                 if (assignments.isEmpty()) {
@@ -255,6 +267,7 @@ public class ResultsService {
                 .evaluationId(evaluation.getId())
                 .title(evaluation.getTitle())
                 .createdByName(creatorName)
+                .createdById(evaluation.getCreatedBy().getId())
                 .evaluationMode(modeName(evaluation))
                 .submittedAt(latestSubmittedAt)
                 .responses(assignments.size())

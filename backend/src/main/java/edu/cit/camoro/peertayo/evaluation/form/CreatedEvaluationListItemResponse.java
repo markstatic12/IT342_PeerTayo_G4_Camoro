@@ -18,4 +18,5 @@ public class CreatedEvaluationListItemResponse {
     private String description;
     private long submissionCount;
     private boolean permanentlyClosed;
+    private boolean resultsReleased;
 }

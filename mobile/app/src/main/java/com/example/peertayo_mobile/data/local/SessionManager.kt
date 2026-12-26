@@ -2,6 +2,8 @@ package com.example.peertayo_mobile.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.peertayo_mobile.data.model.AuthResponse
+import com.example.peertayo_mobile.data.model.UserResponse
 
 class SessionManager(context: Context) {
 
@@ -19,15 +21,22 @@ class SessionManager(context: Context) {
         private const val KEY_ROLE = "role"
     }
 
-    fun saveSession(token: String, refreshToken: String?, userId: Long, firstName: String, lastName: String, email: String, role: String) {
+    /** Keeps the user and tokens the server just sent. */
+    fun save(auth: AuthResponse) {
+        prefs.edit().apply {
+            auth.token?.let { putString(KEY_TOKEN, it) }
+            auth.refreshToken?.let { putString(KEY_REFRESH_TOKEN, it) }
+        }.apply()
+        auth.user?.let(::saveUser)
+    }
+
+    fun saveUser(user: UserResponse) {
         prefs.edit()
-            .putString(KEY_TOKEN, token)
-            .putString(KEY_REFRESH_TOKEN, refreshToken)
-            .putLong(KEY_USER_ID, userId)
-            .putString(KEY_FIRST_NAME, firstName)
-            .putString(KEY_LAST_NAME, lastName)
-            .putString(KEY_EMAIL, email)
-            .putString(KEY_ROLE, role)
+            .putLong(KEY_USER_ID, user.id)
+            .putString(KEY_FIRST_NAME, user.firstName)
+            .putString(KEY_LAST_NAME, user.lastName)
+            .putString(KEY_EMAIL, user.email)
+            .putString(KEY_ROLE, user.roles.orEmpty().joinToString(", "))
             .apply()
     }
 
@@ -47,25 +56,7 @@ class SessionManager(context: Context) {
 
     fun getRole(): String = prefs.getString(KEY_ROLE, "RESPONDENT") ?: "RESPONDENT"
 
-    fun isFacilitator(): Boolean {
-        val roles = getRole().uppercase()
-        return roles.contains("FACILITATOR") || roles.contains("ADMIN")
-    }
-
-    fun saveUser(firstName: String, lastName: String, email: String) {
-        prefs.edit()
-            .putString(KEY_FIRST_NAME, firstName)
-            .putString(KEY_LAST_NAME, lastName)
-            .putString(KEY_EMAIL, email)
-            .apply()
-    }
-
-    fun updateRole(role: String) {
-        prefs.edit().putString(KEY_ROLE, role).apply()
-    }
-
-    /** Alias for updateRole — used after facilitator promotion. */
-    fun saveRole(role: String) = updateRole(role)
+    fun isFacilitator(): Boolean = getRole().uppercase().contains("FACILITATOR")
 
     fun isLoggedIn(): Boolean = getToken() != null
 

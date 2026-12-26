@@ -1,0 +1,38 @@
+/* PeerTayo design tokens.
+   White paper and flat sky, one blue for actions, near-black ink for type.
+   Yellow means "due soon", red means overdue or a low mark. */
+:root {
+  --accent: #1556e8;
+  --accent-dark: #0f41b4;
+  --accent-tint: #e9f0ff;
+  --sky: #d3e5ff;
+  --sky-deep: #a9ccff;
+  --navy: #0c1b3d;
+
+  --yellow: #ffc629;
+  --yellow-tint: #fff3cf;
+  --yellow-ink: #6d4d00;
+
+  --red: #c22f1d;
+  --red-tint: #fdebe7;
+  --ok: #17694a;
+  --ok-tint: #e0f3ea;
+
+  --ink: #0f172a;
+  --ink-2: #434f66;
+  --ink-3: #5d6a82;
+  --line: #dfe6f0;
+  --line-strong: #b3bfd1;
+  --hover: #e8eef7;
+  --ground: #f5f8fd;
+  --paper: #ffffff;
+
+  --font: 'Onest Variable', 'Segoe UI', sans-serif;
+
+  --radius: 12px;
+  --radius-lg: 20px;
+  --page: 1240px;
+  --side: 224px;
+  --shadow-card: 0 1px 2px rgb(20 48 110 / 0.05), 0 10px 26px rgb(20 48 110 / 0.06);
+  --shadow-pop: 0 14px 36px rgb(15 36 84 / 0.16);
+}

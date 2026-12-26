@@ -1,33 +1,8 @@
-import './Button.css';
+import { Link } from 'react-router-dom';
 
-/**
- * Reusable Button component.
- *
- * @param {"primary"|"outline"|"ghost"|"dark"} variant
- * @param {"sm"|"md"|"lg"} size
- * @param {boolean} block   – full-width
- */
-export default function Button({
-  children,
-  variant = 'primary',
-  size = 'md',
-  block = false,
-  className = '',
-  ...props
-}) {
-  const classes = [
-    'btn',
-    `btn--${variant}`,
-    size !== 'md' && `btn--${size}`,
-    block && 'btn--block',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  return (
-    <button className={classes} {...props}>
-      {children}
-    </button>
-  );
+/** variant: primary | secondary | quiet | danger | light. Renders a link when `to` is given. */
+export default function Button({ variant = 'primary', size, block, to, busy, className = '', children, disabled, ...rest }) {
+  const cls = ['btn', `btn--${variant}`, size && `btn--${size}`, block && 'btn--block', className].filter(Boolean).join(' ');
+  if (to) return <Link to={to} className={cls} {...rest}>{children}</Link>;
+  return <button type="button" className={cls} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>{children}</button>;
 }

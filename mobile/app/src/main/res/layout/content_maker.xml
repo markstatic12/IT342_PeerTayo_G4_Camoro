@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+    <com.example.peertayo_mobile.ui.NoticeView android:id="@+id/kept" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:visibility="gone" />
+    <com.example.peertayo_mobile.ui.NoticeView android:id="@+id/problem" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+    <LinearLayout android:id="@id/guidePanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+        <com.example.peertayo_mobile.ui.PanelView android:id="@+id/about" android:layout_width="match_parent" android:layout_height="wrap_content" app:panelIcon="@drawable/ph_clipboard_text_fill" app:panelTone="0" app:panelTitle="About the form" app:panelSub="What the group sees when it lands in their list.">
+            <com.example.peertayo_mobile.ui.FieldView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" app:fieldLabel="Title" app:fieldExample="Capstone midterm review" app:fieldMax="200" />
+            <com.example.peertayo_mobile.ui.FieldView android:id="@+id/description" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" app:fieldLabel="Instructions" app:fieldExample="Rate each member on the work since the last checkpoint." app:fieldLines="3" app:fieldMax="4000" />
+            <com.example.peertayo_mobile.ui.DeadlineView android:id="@+id/deadline" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" />
+        </com.example.peertayo_mobile.ui.PanelView>
+        <com.example.peertayo_mobile.ui.PanelView android:id="@+id/group" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" app:panelIcon="@drawable/ph_users_three" app:panelTone="3" app:panelTitle="The group">
+            <LinearLayout android:id="@+id/picker" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="Add people" />
+                <com.example.peertayo_mobile.ui.SearchBox android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/found" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:padding="6dp" android:orientation="vertical" android:background="@drawable/menu_panel" android:elevation="6dp" android:visibility="gone" />
+                <TextView android:id="@+id/peopleNote" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:accessibilityLiveRegion="polite" />
+                <LinearLayout android:id="@+id/membersHead" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="bottom" android:layout_marginTop="16dp" android:paddingBottom="6dp">
+                    <TextView android:id="@+id/membersCount" style="@style/Text.Strong" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="15sp" />
+                    <TextView style="@style/Text.Strong" android:layout_width="58dp" android:layout_height="wrap_content" android:gravity="center" android:text="Rates others" android:textSize="14sp" />
+                    <TextView style="@style/Text.Strong" android:layout_width="58dp" android:layout_height="wrap_content" android:gravity="center" android:text="Gets rated" android:textSize="14sp" />
+                    <Space android:layout_width="42dp" android:layout_height="1dp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/members" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/locked" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="The group can’t be changed after a form is sent. To add someone, make a new form." />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:baselineAligned="false">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="8dp">
+                        <TextView style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="Rates others" />
+                        <LinearLayout android:id="@+id/lockedRates" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="8dp">
+                        <TextView style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="Gets rated" />
+                        <LinearLayout android:id="@+id/lockedRated" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.example.peertayo_mobile.ui.PanelView>
+        <com.example.peertayo_mobile.ui.PanelView android:id="@+id/names" android:layout_width="match_parent" android:layout_height="wrap_content" app:panelIcon="@drawable/ph_eye_fill" app:panelTone="4" app:panelTitle="Names">
+                <LinearLayout android:id="@+id/hide" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="10dp" android:paddingBottom="12dp" android:background="@drawable/row">
+                    <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/hideDot" android:layout_width="40dp" android:layout_height="28dp" android:minWidth="0dp" android:minHeight="0dp" android:clickable="false" android:focusable="false" app:buttonTint="@color/radio" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginTop="3dp">
+                        <TextView style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hide names" />
+                        <TextView style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Nobody sees who gave which rating, but a small group may still guess." />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/show" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="10dp" android:paddingBottom="12dp" android:background="@drawable/row">
+                    <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/showDot" android:layout_width="40dp" android:layout_height="28dp" android:minWidth="0dp" android:minHeight="0dp" android:clickable="false" android:focusable="false" app:buttonTint="@color/radio" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginTop="3dp">
+                        <TextView style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show names" />
+                        <TextView style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Each rating and comment carries a name." />
+                    </LinearLayout>
+                </LinearLayout>
+        </com.example.peertayo_mobile.ui.PanelView>
+        <com.example.peertayo_mobile.ui.PanelView android:id="@+id/check" android:layout_width="match_parent" android:layout_height="wrap_content" app:panelIcon="@drawable/ph_paper_plane_tilt_fill" app:panelTone="0" app:panelTitle="Check and send" app:panelSub="Everyone who rates hears about it as soon as you send. They see results only after you release them.">
+            <LinearLayout android:id="@+id/answers" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </com.example.peertayo_mobile.ui.PanelView>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="214dp" android:layout_height="match_parent" android:minHeight="106dp" android:orientation="vertical" android:padding="14dp" android:background="@drawable/pick" android:elevation="2dp" android:outlineSpotShadowColor="#66143070">
+    <TextView android:id="@+id/title" style="@style/Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end" android:textColor="@color/pick_text" android:duplicateParentState="true" />
+    <TextView android:id="@+id/maker" style="@style/Text.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/pick_text_2" android:duplicateParentState="true" />
+    <com.example.peertayo_mobile.ui.AvatarStack android:id="@+id/people" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" />
+</LinearLayout>

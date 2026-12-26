@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FieldView">
+        <attr name="fieldLabel" format="string" />
+        <attr name="fieldHint" format="string" />
+        <attr name="fieldExample" format="string" />
+        <attr name="fieldMax" format="integer" />
+        <attr name="fieldLines" format="integer" />
+        <attr name="fieldKind" format="enum">
+            <enum name="text" value="0" />
+            <enum name="name" value="1" />
+            <enum name="email" value="2" />
+            <enum name="password" value="3" />
+            <enum name="newPassword" value="4" />
+        </attr>
+    </declare-styleable>
+    <declare-styleable name="PanelView">
+        <attr name="panelIcon" format="reference" />
+        <attr name="panelTone" format="integer" />
+        <attr name="panelTitle" format="string" />
+        <attr name="panelSub" format="string" />
+    </declare-styleable>
+</resources>

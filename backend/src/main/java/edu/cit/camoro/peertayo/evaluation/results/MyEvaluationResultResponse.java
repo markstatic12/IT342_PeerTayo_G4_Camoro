@@ -12,6 +12,7 @@ public class MyEvaluationResultResponse {
     private Long evaluationId;
     private String title;
     private String createdByName;
+    private Long createdById;
     private String evaluationMode;
     private LocalDateTime submittedAt;
     private Integer responses;

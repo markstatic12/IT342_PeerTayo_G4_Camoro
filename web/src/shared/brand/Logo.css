@@ -1,0 +1,13 @@
+.logo { display: inline-flex; align-items: center; gap: 0.3em; color: var(--ink); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
+.mark { flex: none; overflow: visible; }
+.mark path { fill: var(--accent); }
+.mark circle { fill: var(--yellow); }
+.side .logo, .tools__logo .logo, .pass__top .logo { color: #fff; }
+.side .mark path, .tools__logo .mark path, .pass__top .mark path { fill: #fff; }
+
+/* On hover the person hops and speaks up */
+.mark__say { transform-origin: 28px 23px; }
+a:hover > .logo .mark__head, a:focus-visible > .logo .mark__head { animation: nod-up 520ms var(--out); }
+a:hover > .logo .mark__say, a:focus-visible > .logo .mark__say { animation: speak 520ms var(--out); }
+@keyframes nod-up { 35% { transform: translateY(-6px); } }
+@keyframes speak { from { transform: scaleX(0.1); } }

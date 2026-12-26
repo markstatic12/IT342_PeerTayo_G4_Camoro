@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="playing" type="id" />
+    <item name="bottomBar" type="id" />
+
+    <!-- The parts of a screen Tayo can point at -->
+    <item name="guide" type="id" />
+    <item name="navHome" type="id" />
+    <item name="navRate" type="id" />
+    <item name="navResults" type="id" />
+    <item name="navSubmitted" type="id" />
+    <item name="navForms" type="id" />
+    <item name="guideNext" type="id" />
+    <item name="guideCard" type="id" />
+    <item name="guideNames" type="id" />
+    <item name="guidePerson" type="id" />
+    <item name="guideEmpty" type="id" />
+    <item name="guideLine" type="id" />
+    <item name="guideComment" type="id" />
+    <item name="guideWho" type="id" />
+    <item name="guideSubmit" type="id" />
+    <item name="guideRelease" type="id" />
+    <item name="guideScore" type="id" />
+    <item name="guideCriteria" type="id" />
+    <item name="guideChoices" type="id" />
+    <item name="guideComments" type="id" />
+    <item name="guidePicker" type="id" />
+    <item name="guidePeople" type="id" />
+    <item name="guideSteps" type="id" />
+    <item name="guidePanel" type="id" />
+    <item name="guideButtons" type="id" />
+    <item name="guideStats" type="id" />
+    <item name="guideRecord" type="id" />
+    <item name="guideActions" type="id" />
+    <item name="guideViews" type="id" />
+    <item name="guideRow" type="id" />
+    <item name="guideDetails" type="id" />
+    <item name="guidePrefs" type="id" />
+</resources>

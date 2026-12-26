@@ -4,6 +4,7 @@ import api from '../../../core/api/axios';
 import { authSession } from '../shared/AuthSession';
 import { authEventBus, AUTH_EVENTS } from '../shared/AuthEventBus';
 import { adaptAuthPayload } from '../shared/AuthResponseAdapter';
+import { clearAllDrafts } from '../../../shared/lib/useDraft';
 
 const AuthContext = createContext(null);
 
@@ -29,7 +30,6 @@ export function AuthProvider({ children }) {
       // Access token invalid — try refresh token via interceptor (automatic)
       // or just wait for the first real API call to fail and trigger it
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -144,6 +144,14 @@ export function AuthProvider({ children }) {
     }
   };
 
+  /** Adopt the fresh user and tokens the server returns after a profile change. */
+  const applySession = (payload) => {
+    const next = adaptAuthPayload(payload);
+    if (next.user) setUser(next.user);
+    if (next.token) setToken(next.token);
+    if (next.refreshToken) setRefreshToken(next.refreshToken);
+  };
+
   const logout = async () => {
     try {
       // Tell the server to blacklist the current token immediately
@@ -153,6 +161,8 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       setToken(null);
+      setRefreshToken(null);
+      clearAllDrafts();
       authSession.clearSession();
       authEventBus.emit(AUTH_EVENTS.LOGGED_OUT);
     }
@@ -170,6 +180,7 @@ export function AuthProvider({ children }) {
         loginWithToken,
         refreshCurrentUser,
         promoteToFacilitator,
+        applySession,
         isAuthenticated: !!token,
       }}
     >

@@ -15,6 +15,7 @@ public class PendingEvaluationResponse {
     private String evaluateeName;
     private Long evaluateeId;
     private String creatorName;
+    private Long creatorId;
     private String evaluationMode;
     private boolean archived;
 }

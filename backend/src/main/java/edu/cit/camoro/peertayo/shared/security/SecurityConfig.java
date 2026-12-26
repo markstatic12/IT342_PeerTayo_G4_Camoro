@@ -2,6 +2,7 @@ package edu.cit.camoro.peertayo.shared.security;
 
 import edu.cit.camoro.peertayo.auth.security.CustomOAuth2AuthorizationRequestResolver;
 import edu.cit.camoro.peertayo.auth.security.JwtAuthenticationFilter;
+import edu.cit.camoro.peertayo.auth.security.OAuth2LoginFailureHandler;
 import edu.cit.camoro.peertayo.auth.security.OAuth2LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +35,7 @@ public class SecurityConfig {
     private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final AuthenticationProvider authenticationProvider;
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+    private final OAuth2LoginFailureHandler oAuth2LoginFailureHandler;
     private final ClientRegistrationRepository clientRegistrationRepository;
 
     @Value("${app.cors.allowed-origins}")
@@ -66,6 +68,7 @@ public class SecurityConfig {
                                         new CustomOAuth2AuthorizationRequestResolver(
                                                 clientRegistrationRepository)))
                         .successHandler(oAuth2LoginSuccessHandler)
+                        .failureHandler(oAuth2LoginFailureHandler)
                 );
 
         return http.build();

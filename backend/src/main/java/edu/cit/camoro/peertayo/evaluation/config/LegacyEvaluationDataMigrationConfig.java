@@ -21,7 +21,7 @@ public class LegacyEvaluationDataMigrationConfig {
 
             jdbcTemplate.update(
                     """
-                    INSERT INTO evaluations (id, title, description, deadline, status, created_by, created_at)
+                    INSERT INTO evaluations (id, title, description, deadline, status, created_by, created_at, results_released)
                     SELECT
                         ef.id,
                         ef.title,
@@ -29,7 +29,8 @@ public class LegacyEvaluationDataMigrationConfig {
                         ef.deadline,
                         COALESCE(NULLIF(TRIM(ef.status), ''), 'ACTIVE'),
                         ef.created_by,
-                        COALESCE(ef.created_at, NOW())
+                        COALESCE(ef.created_at, NOW()),
+                        TRUE
                     FROM evaluation_forms ef
                     WHERE NOT EXISTS (
                         SELECT 1

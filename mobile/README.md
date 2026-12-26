@@ -1,57 +1,50 @@
-# PeerTayo Mobile - Simple & Clean
+# PeerTayo for Android
 
-A simple Android app for PeerTayo using Kotlin + MVVM.
+The PeerTayo app in Kotlin. It has the same look, wording and rules as the website, and uses the same backend.
 
-## Structure
+## What it does
+
+- Welcome page, sign in, sign up, Google sign-in
+- **Home**: what's due, your average, comments, forms you're running
+- **To rate**: who to rate next, soonest deadline first. Unfinished ratings are kept on the phone.
+- **My results**: all forms together or one at a time, with search and sorting
+- **Submitted**: the marks you gave
+- **Forms**: make, edit, extend, archive or delete a form, see class results, save them as CSV, release results
+- Notifications, settings, and a short guide on each screen (the **?** button)
+
+## Run it
+
+1. Start the backend on port 8080.
+2. Open the `mobile/` folder in Android Studio and press Run.
+
+The build finds this computer's address on the network by itself, so the virtual phone and a real phone on the same Wi-Fi both work. If it picks the wrong one:
 
 ```
-app/src/main/java/com/example/peertayo_mobile/
-├── PeerTayoApplication.kt      # Hilt app
-├── MainActivity.kt              # Home screen
-├── api/
-│   ├── ApiService.kt           # Retrofit API endpoints  
-│   ├── AuthRequest.kt          # Login/Register requests
-│   └── AuthResponse.kt         # API responses
-├── auth/
-│   ├── LoginActivity.kt        # Login screen
-│   ├── LoginViewModel.kt       # Login logic
-│   ├── RegisterActivity.kt     # Register screen
-│   └── RegisterViewModel.kt    # Register logic
-├── di/
-│   └── AppModule.kt            # Hilt DI setup
-└── utils/
-    ├── Constants.kt            # API URL
-    └── TokenManager.kt         # Token storage
+gradlew assembleDebug -Ppeertayo.host=192.168.1.20
 ```
 
-## Quick Start
+If the computer's address changes, build again. Windows may ask to let Java through the firewall for a real phone.
 
-1. **Start Backend**
-   ```bash
-   cd backend
-   ./mvnw spring-boot:run
-   ```
+Google sign-in needs the project's own Google client ID and signing key.
 
-2. **Update API URL** (if needed)
-   - For emulator: Already set to `http://10.0.2.2:8080/`
-   - For physical device: Edit `Constants.kt`, use your computer's IP
+## Tests
 
-3. **Build & Run**
-   - Open `mobile/` in Android Studio
-   - Click Run
+```
+gradlew testDebugUnitTest
+```
 
-## Features
+## Where things are
 
-- ✅ Login
-- ✅ Register
-- ✅ JWT Token storage
-- ✅ Simple validation
-- ✅ Auto-login
+Everything is in `app/src/main/java/com/example/peertayo_mobile/`.
 
-## Testing
+| Folder | What's in it |
+|---|---|
+| `data` | Calls to the backend, the saved session, unfinished drafts |
+| `shared` | The ten criteria, dates and wording, sorting forms |
+| `ui` | Reusable pieces: buttons, cards, charts, rating circles, menus |
+| `landing`, `auth` | Welcome, sign in, sign up |
+| `dashboard` | The five tabs |
+| `evaluation` | Rating, making a form, class results, one person's results |
+| `notification`, `settings`, `guide` | The rest |
 
-1. Register: John Doe, john@test.com, password123
-2. Login with same credentials
-3. Logout from main screen
-
-That's it! Simple and working.
+Each screen is an Activity or Fragment with a ViewModel. Colours, text and button styles are in `res/values`.

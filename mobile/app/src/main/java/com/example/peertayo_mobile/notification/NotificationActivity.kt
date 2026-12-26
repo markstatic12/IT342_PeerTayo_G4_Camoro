@@ -1,149 +1,73 @@
 package com.example.peertayo_mobile.notification
 
 import android.os.Bundle
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.peertayo_mobile.data.api.RetrofitClient
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
+import com.example.peertayo_mobile.R
+import com.example.peertayo_mobile.dashboard.DashboardActivity
+import com.example.peertayo_mobile.dashboard.Tab
 import com.example.peertayo_mobile.data.model.NotificationItem
-import com.example.peertayo_mobile.data.repository.EvaluationRepository
-import com.example.peertayo_mobile.databinding.ActivityNotificationsBinding
-import com.google.android.material.tabs.TabLayout
+import com.example.peertayo_mobile.databinding.ContentNotificationsBinding
+import com.example.peertayo_mobile.databinding.ItemNotificationBinding
+import com.example.peertayo_mobile.shared.timeAgo
+import com.example.peertayo_mobile.ui.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 
-/**
- * NotificationActivity — GAP-10 fix.
- *
- * Replaced static placeholder with actual API-fetched notifications.
- * Wires to NotificationAdapter and EvaluationRepository.listNotifications().
- */
-class NotificationActivity : AppCompatActivity() {
+class NotificationsViewModel : LoadViewModel<List<NotificationItem>>() {
+    override suspend fun fetch() = repository.listNotifications().getOrThrow()
 
-    private lateinit var binding: ActivityNotificationsBinding
-    private lateinit var adapter: NotificationAdapter
-    private val repository = EvaluationRepository(RetrofitClient.evaluationApi)
-    
-    private var allNotifications: List<NotificationItem> = emptyList()
-    private var isUnreadTabActive = true
+    /** Finishes even if the screen closes, which it does when one is opened. */
+    fun markRead(items: List<NotificationItem>) = appScope.launch {
+        items.map { async { repository.markNotificationAsRead(it.id) } }.awaitAll()
+        reload()
+    }
+}
+
+/** What happened lately. Pressing one goes to where it can be dealt with. */
+class NotificationActivity : ScreenActivity() {
+    private lateinit var ui: ContentNotificationsBinding
+    private val viewModel: NotificationsViewModel by vm()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityNotificationsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        frame.heading.text = "Notifications"
+        ui = ContentNotificationsBinding.inflate(layoutInflater).also { content(it.root) }
+        watch(viewModel, "your notifications", ::render)
+        viewModel.reload()
+    }
 
-        setupRecyclerView()
-        setupTabs()
-        loadNotifications()
-
-        binding.btnBack.setOnClickListener { finish() }
-
-        binding.btnMarkAll.setOnClickListener {
-            if (isUnreadTabActive) {
-                markAllAsRead()
-            } else {
-                clearReadNotifications()
-            }
+    private fun render(items: List<NotificationItem>) {
+        val unread = items.filter { !it.isRead }
+        ui.readAll.isVisible = unread.isNotEmpty()
+        ui.readAll.setOnClickListener { viewModel.markRead(unread) }
+        ui.list.isVisible = items.isNotEmpty()
+        ui.empty.isVisible = items.isEmpty()
+        if (items.isEmpty()) ui.empty.show("Nothing yet", "New forms and results will show up here.")
+        ui.list.fill(items, first = 15, step = 15) { n, parent ->
+            ItemNotificationBinding.inflate(layoutInflater, parent, false).apply {
+                dot.isInvisible = n.isRead
+                message.text = n.message
+                message.typeface = ResourcesCompat.getFont(root.context, if (n.isRead) R.font.onest else R.font.onest_semibold)
+                ago.text = timeAgo(n.createdAt)
+                if (!n.isRead) ago.contentDescription = "${ago.text}, unread"
+                if (n != items.last()) root.foreground = Underline(root.context)
+                root.setOnClickListener { open(n) }
+            }.root
         }
     }
 
-    private fun setupRecyclerView() {
-        adapter = NotificationAdapter { item ->
-            handleNotificationClick(item)
-        }
-        binding.rvNotifications.layoutManager = LinearLayoutManager(this)
-        binding.rvNotifications.adapter = adapter
-    }
-
-    private fun handleNotificationClick(item: NotificationItem) {
-        if (!item.isRead) {
-            lifecycleScope.launch {
-                try {
-                    repository.markNotificationAsRead(item.id)
-                } catch (e: Exception) {
-                    // Ignore failure
-                }
-            }
-        }
-
-        val intent = android.content.Intent(this, com.example.peertayo_mobile.dashboard.DashboardActivity::class.java)
-        intent.flags = android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
-
-        when (item.type) {
-            "ROLE_UPGRADED" -> intent.putExtra("navigateTo", "home")
-            else -> intent.putExtra("navigateTo", "pending")
-        }
-        startActivity(intent)
+    private fun open(n: NotificationItem) {
+        if (!n.isRead) viewModel.markRead(listOf(n))
+        val tab = when (n.type) {
+            "EVALUATION_ASSIGNED", "DEADLINE_REMINDER", "DEADLINE_EXTENDED" -> Tab.RATE
+            "RESULTS_PUBLISHED" -> Tab.RESULTS
+            "FORM_CREATED", "SUBMISSION_RECEIVED", "ZERO_SUBMISSIONS" -> Tab.FORMS.takeIf { session.isFacilitator() }
+            else -> null
+        } ?: return
+        startActivity(DashboardActivity.intent(this, tab))
         finish()
-    }
-
-    private fun setupTabs() {
-        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab?) {
-                isUnreadTabActive = tab?.position == 0
-                filterAndDisplayNotifications()
-            }
-            override fun onTabUnselected(tab: TabLayout.Tab?) {}
-            override fun onTabReselected(tab: TabLayout.Tab?) {}
-        })
-    }
-
-    private fun loadNotifications() {
-        lifecycleScope.launch {
-            val result = repository.listNotifications()
-            result.onSuccess { notifications ->
-                allNotifications = notifications ?: emptyList()
-                filterAndDisplayNotifications()
-            }.onFailure {
-                allNotifications = emptyList()
-                filterAndDisplayNotifications()
-            }
-        }
-    }
-
-    private fun filterAndDisplayNotifications() {
-        val displayed = allNotifications.filter { if (isUnreadTabActive) !it.isRead else it.isRead }
-        
-        if (displayed.isEmpty()) {
-            binding.rvNotifications.visibility = View.GONE
-            binding.emptyState.visibility = View.VISIBLE
-            binding.tvEmptyText.text = if (isUnreadTabActive) "No unread notifications" else "No read notifications"
-        } else {
-            binding.rvNotifications.visibility = View.VISIBLE
-            binding.emptyState.visibility = View.GONE
-            adapter.submitList(displayed)
-        }
-
-        // Update button state based on tab
-        if (!isUnreadTabActive) {
-            if (displayed.isNotEmpty()) {
-                binding.btnMarkAll.visibility = View.VISIBLE
-                binding.btnMarkAll.text = "Clear"
-            } else {
-                binding.btnMarkAll.visibility = View.GONE
-            }
-        } else {
-            if (displayed.isEmpty()) {
-                binding.btnMarkAll.visibility = View.GONE
-            } else {
-                binding.btnMarkAll.visibility = View.VISIBLE
-                binding.btnMarkAll.text = "Mark all read"
-            }
-        }
-    }
-
-    private fun markAllAsRead() {
-        lifecycleScope.launch {
-            val unread = allNotifications.filter { !it.isRead }
-            unread.forEach { 
-                try { repository.markNotificationAsRead(it.id) } catch (e: Exception) {}
-            }
-            loadNotifications() // Refresh list
-        }
-    }
-
-    private fun clearReadNotifications() {
-        allNotifications = allNotifications.filter { !it.isRead }
-        filterAndDisplayNotifications()
     }
 }

@@ -1,6 +1,7 @@
 import { createApiClient } from './apiClientFactory';
 import { API_BASE_URL } from './backendConfig';
 import { authSession } from '../../features/auth/shared/AuthSession';
+import { forgetLoaded } from '../../shared/lib/useLoad';
 import { authEventBus, AUTH_EVENTS } from '../../features/auth/shared/AuthEventBus';
 
 const api = createApiClient({
@@ -16,7 +17,10 @@ const api = createApiClient({
     });
 
     client.interceptors.response.use(
-      (response) => response,
+      (response) => {
+        if (response.config.method !== 'get') forgetLoaded();
+        return response;
+      },
       async (error) => {
         const originalRequest = error.config;
 

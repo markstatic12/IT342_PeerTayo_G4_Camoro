@@ -1,0 +1,23 @@
+/* Any <svg class="alive"> with a Person in it breathes, blinks and moves its raised arm. */
+.alive .p-head, .alive .p-arm, .alive .p-eyes, .alive .p-ring { transform-box: view-box; }
+.alive .p-head { transform-origin: 100px 135px; animation: nod 4.8s ease-in-out infinite; }
+.alive .p-eyes { transform-origin: 100px 79px; animation: blink 4.2s linear infinite; }
+.alive .p-arm { transform-origin: 21px 189px; animation: sway 3.4s ease-in-out infinite; }
+.alive .p-ring { transform-origin: 18px 60px; animation: ring 1.5s linear infinite; }
+.alive .p-arm--wave { animation: wave 2.6s ease-in-out infinite; }
+.alive--rush .p-head { animation: fret 1.7s ease-in-out infinite; }
+@keyframes nod { 50% { transform: rotate(2.4deg) translateY(2px); } }
+@keyframes fret { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+@keyframes sway { 50% { transform: rotate(-4deg); } }
+@keyframes wave { 0%, 55%, 100% { transform: none; } 10%, 30% { transform: rotate(-13deg); } 20%, 40% { transform: rotate(8deg); } }
+@keyframes ring { 0%, 45%, 100% { transform: none; } 5%, 15%, 25%, 35% { transform: rotate(-9deg); } 10%, 20%, 30%, 40% { transform: rotate(9deg); } }
+/* Pointing: --aim turns the forearm towards whatever is being explained */
+.alive .p-arm--point { rotate: var(--aim, 0deg); transition: rotate 320ms ease; }
+/* Talking without sound: the mouth opens and shuts unevenly, and stops when the words do */
+.p-mouth { display: none; transform-box: view-box; transform-origin: 100px 99px; }
+.is-talking .p-mouth { display: block; animation: talk 760ms linear infinite; }
+.is-talking .p-shut { display: none; }
+.is-talking .p-head { animation-duration: 2.1s; }
+@keyframes talk { 0%, 100% { transform: scaleY(0.22); } 14% { transform: scaleY(0.95); } 28% { transform: scale(0.8, 0.35); } 44% { transform: scale(0.72, 1.05); } 58% { transform: scaleY(0.3); } 72% { transform: scaleY(0.75); } 86% { transform: scale(0.85, 0.2); } }
+@media (prefers-reduced-motion: reduce) { .alive * { animation: none !important; } .is-talking .p-mouth { display: none; } .is-talking .p-shut { display: block; } }

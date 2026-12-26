@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools">
+    <LinearLayout android:id="@id/guideScore" style="@style/Card.Blue" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/resultTitle" style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/paper" />
+        <TextView android:id="@+id/resultBy" style="@style/Text.OnBlue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/resultScore" style="@style/Text.H1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="58sp" android:textColor="@color/paper" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
+                <com.example.peertayo_mobile.ui.ScoreDots android:id="@+id/resultDots" android:layout_width="wrap_content" android:layout_height="22dp" />
+                <TextView android:id="@+id/resultFrom" style="@style/Text.OnBlue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/resultNote" style="@style/Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/paper" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/resultAction" style="@style/Btn.Light" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="42dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@id/guideCriteria" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+        <TextView style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:text="By criterion" />
+        <com.example.peertayo_mobile.ui.ScoreChart android:id="@+id/resultChart" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <LinearLayout android:id="@id/guideComments" style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/gap">
+        <TextView style="@style/Text.H2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:text="Comments" />
+        <LinearLayout android:id="@+id/resultList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+</merge>

@@ -1,66 +1,65 @@
 package com.example.peertayo_mobile.evaluation
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.peertayo_mobile.data.api.RetrofitClient
-import com.example.peertayo_mobile.data.repository.EvaluationRepository
-import com.example.peertayo_mobile.databinding.ActivityEvaluateeDetailBinding
-import kotlinx.coroutines.launch
+import androidx.core.view.isVisible
+import com.example.peertayo_mobile.data.model.EvaluateeSubmissionsResponse
+import com.example.peertayo_mobile.databinding.ContentPersonBinding
+import com.example.peertayo_mobile.shared.plural
+import com.example.peertayo_mobile.shared.toScores
+import com.example.peertayo_mobile.ui.*
 
-class EvaluateeDetailActivity : AppCompatActivity() {
+class PersonViewModel : LoadViewModel<EvaluateeSubmissionsResponse>() {
+    var formId = 0L
+    var userId = 0L
+    var each = false
+    override suspend fun fetch() = repository.getEvaluateeSubmissions(formId, userId).getOrThrow() ?: error("We couldn’t load this. Try again.")
+}
 
-    private lateinit var binding: ActivityEvaluateeDetailBinding
-    private val repository = EvaluationRepository(RetrofitClient.evaluationApi)
-    private lateinit var adapter: EvaluatorSubmissionAdapter
-    
-    private var evaluationId: Long = -1
-    private var evaluateeId: Long = -1
+/** One person's results on one form: the averages, and each rating when names are shown. */
+class EvaluateeDetailActivity : ScreenActivity() {
+    override val guideId = "person"
+    private lateinit var ui: ContentPersonBinding
+    private val viewModel: PersonViewModel by vm()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityEvaluateeDetailBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        evaluationId = intent.getLongExtra("EVALUATION_ID", -1)
-        evaluateeId = intent.getLongExtra("EVALUATEE_ID", -1)
-
-        if (evaluationId == -1L || evaluateeId == -1L) {
-            finish()
-            return
-        }
-
-        setupUI()
-        loadData()
+        frame.heading.text = "Results for one person"
+        ui = ContentPersonBinding.inflate(layoutInflater).also { content(it.root) }
+        viewModel.formId = intent.getLongExtra(FORM, 0)
+        viewModel.userId = intent.getLongExtra(USER, 0)
+        watch(viewModel, "this person’s results", ::render)
+        viewModel.reload()
     }
 
-    private fun setupUI() {
-        binding.btnBack.setOnClickListener { finish() }
-        adapter = EvaluatorSubmissionAdapter()
-        binding.rvSubmissions.layoutManager = LinearLayoutManager(this)
-        binding.rvSubmissions.adapter = adapter
+    private fun render(data: EvaluateeSubmissionsResponse) {
+        val name = data.evaluateeName.orEmpty()
+        val named = data.evaluatorIdentitiesVisible
+        // With names hidden the server leaves them out, so there is nothing to split by
+        val rows = if (!named) emptyList() else data.evaluators.orEmpty().filter { it.submitted }.map { e -> RecordRow(e.evaluatorName ?: "A groupmate", e.overallAverage, e.criteriaRatings.orEmpty().associate { it.criteriaId to it.score }) }
+        val rated = data.submittedCount > 0
+        val canSplit = rows.isNotEmpty()
+
+        ui.avatar.name = name
+        ui.name.text = name
+        ui.count.text = "${data.submittedCount} of ${plural(data.totalCount, "rating")} in"
+        ui.guideViews.isVisible = canSplit
+        ui.guideViews.show(listOf("Averages", "Each rating"), if (viewModel.each) 1 else 0) { viewModel.each = it == 1; render(data) }
+
+        val each = viewModel.each && canSplit
+        ui.result.isVisible = rated && !each
+        ui.record.isVisible = rated && each
+        ui.guideEmpty.isVisible = !rated
+        if (!rated) return ui.guideEmpty.show("No ratings yet", "Nobody has rated $name on this form so far.")
+        if (each) { ui.record.show(rows, digits = 0, nameHead = "Rated by"); ui.record.fadeIn() }
+        else ui.result.show("Average", null, data.overallAverage, data.submittedCount, data.criteriaAverages.toScores(),
+            data.comments.orEmpty().filter { !it.comment.isNullOrBlank() }.map { c -> Said(c.comment!!, c.evaluatorName.takeIf { named }, c.submittedAt.takeIf { named }) })
     }
 
-    private fun loadData() {
-        binding.progressBar.visibility = View.VISIBLE
-        lifecycleScope.launch {
-            repository.getEvaluateeSubmissions(evaluationId, evaluateeId).onSuccess { res ->
-                if (res != null) {
-                    val name = res.evaluateeName ?: "Evaluatee"
-                    binding.tvTitle.text = "Results for $name"
-                    binding.tvSubtitle.text = "${res.submittedCount ?: 0} of ${res.totalCount ?: 0} submissions"
-                    
-                    adapter.submitList(res.evaluators ?: emptyList())
-                }
-            }.onFailure { e ->
-                Toast.makeText(this@EvaluateeDetailActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
-                binding.tvTitle.text = "Error loading details"
-                binding.tvSubtitle.text = ""
-            }
-            binding.progressBar.visibility = View.GONE
-        }
+    companion object {
+        private const val FORM = "form"
+        private const val USER = "user"
+        fun start(context: Context, formId: Long, userId: Long) = context.startActivity(Intent(context, EvaluateeDetailActivity::class.java).putExtra(FORM, formId).putExtra(USER, userId))
     }
 }
